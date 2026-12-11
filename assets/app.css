@@ -104,8 +104,9 @@ p.lead { font-size: 1.1rem; line-height: 1.65; max-width: 34em; margin-top: 1rem
 .star { margin-top: .6em; background: var(--mark); display: inline-block; padding: 0 .5em; }
 .sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2em; margin-top: 2.5em; text-align: center; }
 .opinion { margin-top: .6em; overflow-wrap: anywhere; }
-.sign .res { font-weight: 700; } .sign .res.no { color: #b3261e; }
-.sign span { display: block; min-height: 1.5em; overflow-wrap: anywhere; border-bottom: 1px dotted #000; margin-bottom: .4em; }
+.sign p { overflow-wrap: anywhere; }
+.sign span { display: grid; place-items: end center; height: 3em; border-bottom: 1px dotted #000; margin-bottom: .4em; }
+.sign .ink { height: 3em; max-width: 100%; margin-bottom: -.35em; overflow: visible; fill: none; stroke: #1d3f9c; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- ตัวเลื่อนหน้า ---------- */
 .pager { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: center; gap: .2rem; background: #fff; color: var(--dim); border-top: 1px solid #dfe5f0; padding: .2rem; }

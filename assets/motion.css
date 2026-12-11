@@ -48,10 +48,6 @@
 /* ---------- 5 ---------- */
 .pilot .ic { width: 2.6rem; height: 2.6rem; color: var(--blue); }
 
-/* ---------- 3 ตราประทับผลตรวจสอบและอนุมัติ ใช้ทั้งบนจอและใบที่พิมพ์ ---------- */
-.sign .res { display: inline-block; margin: .35em 0 .25em; padding: 0 .7em; border: 2px solid; outline: 1px solid; outline-offset: 2px; border-radius: 5px; color: #14704f; rotate: -5deg; line-height: 1.6; }
-.sign .res.no { color: #b3261e; }
-
 @media screen and (min-width: 900px), print {
   #p2 { background: linear-gradient(90deg, #fff 37%, var(--mist) 37%); }
   .who .ai { background: #fff; color: #1a449f; }
@@ -185,10 +181,8 @@
   .choice label:hover { translate: 0 -2px; }
   .choice :checked + label { animation: bumpbox .3s var(--spring); }
   @keyframes bumpbox { 40% { scale: 1.05; } }
-  .fresh .res.press-in { animation: stamp .42s .3s both cubic-bezier(.6, 0, .9, .4); }
-  @keyframes stamp { 0% { opacity: 0; transform: scale(3.4) rotate(14deg); } 30% { opacity: 1; } 82% { transform: scale(.92); } 100% { transform: none; } }
-  .fresh .a4:has(.press-in) { animation: thud .28s .66s; }
-  @keyframes thud { 30% { transform: translateY(.45rem); } 65% { transform: translateY(-.15rem); } }
+  .fresh .signing path { stroke-dasharray: 1 1; animation: sign 1s .25s both cubic-bezier(.45, .1, .4, 1); }
+  @keyframes sign { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .punch i { animation: scatter 1.5s calc(var(--c) * .02s) both cubic-bezier(.1, .7, .4, 1); }
   @keyframes scatter { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(var(--x), var(--y)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 14rem)); } }
   .flying { display: block; position: absolute; inset: 0; }

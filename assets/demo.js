@@ -31,12 +31,18 @@
     office: '<path d="M6 3h8l4.5 4.5V21H6z"/><path d="M14 3v4.5h4.5M9 12h6.5M9 15h6.5M9 18h4"/>'
   };
   function icon(name) { var t = document.createElement('template'); t.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; return t.content.firstChild; }
+  // ลายเซ็นจำลอง เป็นลายเส้นคงที่ ไม่ใช่ลายเซ็นของใคร
+  var SIGNS = {
+    'ผู้ตรวจสอบ': 'M8 25C13 9 22 2 24 8S13 29 18 27 29 11 33 12s-4 12 1 11 7-10 11-9-2 9 3 8 7-8 11-7-1 7 4 6 9-9 13-8 0 7 6 6 14-6 26-10M20 33c24-4 52-5 80-4',
+    'ผู้อนุมัติ': 'M14 30C20 14 30 1 35 4S22 30 27 29 44 4 49 6 38 27 44 25s9-14 14-12-5 11 1 10 9-6 14-6 5 4 12 1 14-9 22-14M10 20c20-6 44-9 62-8'
+  };
+  function signature(role) { var t = document.createElement('template'); t.innerHTML = '<svg class="ink" viewBox="0 0 120 36" role="img" aria-label="ลายเซ็นจำลอง"><path pathLength="1" d="' + SIGNS[role] + '"/></svg>'; return t.content.firstChild; }
   function picks(fn) {
     return h('div', { class: 'picks' }, SAMPLES.map(function (s) {
       return h('button', { type: 'button', class: 'pick', 'data-id': s.id, on: { click: function () { fn(s); } } }, icon(s.id), h('b', {}, s.label), h('span', {}, s.text));
     }));
   }
-  function fresh() { return { text: '', file: null, sample: null, live: true, result: null, requester: '', dept: '', votes: [], back: null }; }
+  function fresh() { return { text: '', file: null, sample: null, live: true, result: null, votes: [], back: null }; }
 
   function paint(step, nodes, focus) {
     stage.replaceChildren.apply(stage, [].concat(nodes));
@@ -180,7 +186,7 @@
       if (k < 1 && el.isConnected) requestAnimationFrame(f);
     });
   }
-  // เศษกระดาษจากที่เจาะรู กระจายจากตราอนุมัติครั้งเดียว
+  // เศษกระดาษจากที่เจาะรู กระจายจากลายเซ็นผู้อนุมัติครั้งเดียว
   function punch(at) {
     if (!at || calm.matches) return;
     var r = at.getBoundingClientRect(), box = h('div', { class: 'punch', 'aria-hidden': 'true' });
@@ -238,7 +244,7 @@
 
   function table() {
     S.votes = []; // แก้ใบแล้วต้องตรวจสอบและอนุมัติใหม่ทั้งหมด
-    var r = S.result, badBudget = false, totalEl = h('b'), budget, by = h('span', { class: 'overby', role: 'status' }), near = h('span', { class: 'be overnote' }), warn = h('p', { class: 'warn', role: 'status' }), miss = h('p', { class: 'miss' }), list = h('div', { class: 'items' });
+    var r = Core.fill(S.result), badBudget = false, totalEl = h('b'), budget, by = h('span', { class: 'overby', role: 'status' }), near = h('span', { class: 'be overnote' }), warn = h('p', { class: 'warn', role: 'status' }), miss = h('p', { class: 'miss' }), list = h('div', { class: 'items' });
     var go = btn('ใช่ สร้างเลย', 'btn ok', function () { Core.over(r) ? askOver() : paper(); }), add = btn('เพิ่มรายการ', 'btn blue small', function () {
       r.items.push({ type: '', name: '', detail: '', qty: null, unit: '', price: null, src: { name: 'user', detail: 'user', qty: 'user', unit: 'user', price: 'user' } });
       rows(); refresh();
@@ -285,6 +291,7 @@
     }
     function refresh() {
       r.items.forEach(function (it) { it._sum.textContent = Core.money(Core.line(it.qty, it.price)); });
+      if (r.budget_src === 'ai') { Core.fill(r); budget.querySelector('input').value = n(r.budget); } // งบที่ AI เติม ตามยอดรวมเสมอ
       var t = Core.total(r.items), m = Core.missing(r), ai = guessed(r), x = Core.over(r);
       if (badBudget) m.unshift('งบที่แจ้งเป็นตัวเลข');
       var was = totalEl.textContent;
@@ -298,7 +305,7 @@
       go.disabled = m.length > 0;
       add.disabled = r.items.length >= 20;
     }
-    budget = field('งบที่แจ้ง (บาท)', 'budget', n(r.budget), r.budget ? r.budget_src : null, function (v) { r.budget = Core.num(v); r.budget_src = 'user'; badBudget = !!v.trim() && r.budget === null; }, { inputMode: 'decimal' });
+    budget = field('งบที่แจ้ง (บาท)', 'budget', n(r.budget), r.budget ? r.budget_src : null, function (v) { r.budget = Core.num(v); r.budget_src = 'user'; badBudget = !!v.trim() && r.budget === null; }, { inputMode: 'decimal', placeholder: 'เว้นว่างไว้ ใช้ยอดรวม' });
     budget.append(near);
     rows();
     paint(1, scr('check', [
@@ -309,8 +316,8 @@
         field('เหตุผลความจำเป็น', 'reason', r.reason, null, function (v) { r.reason = v; }, { maxLength: 1000 }),
         field('วันที่ต้องใช้', 'date', r.need_date, r.need_date ? r.need_date_src : null, function (v) { r.need_date = v; r.need_date_src = 'user'; }, { type: 'date' }),
         budget,
-        field('ผู้ขอ (ไม่บังคับ)', 'who', S.requester, null, function (v) { S.requester = v; }, { maxLength: 100 }),
-        field('หน่วยงาน (ไม่บังคับ)', 'dept', S.dept, null, function (v) { S.dept = v; }, { maxLength: 100 })),
+        field('ผู้ขอ (ไม่บังคับ)', 'asker', r.requester, r.requester && r.requester_src, function (v) { r.requester = v; r.requester_src = 'user'; }, { maxLength: 100, placeholder: r.requester_ai ? 'เว้นว่างไว้ AI เติมให้' : '' }),
+        field('หน่วยงาน (ไม่บังคับ)', 'dept', r.dept, r.dept && r.dept_src, function (v) { r.dept = v; r.dept_src = 'user'; }, { maxLength: 100, placeholder: r.dept_ai ? 'เว้นว่างไว้ AI เติมให้' : '' })),
       h('div', { class: 'items-head' }, h('h3', {}, 'รายการขอซื้อขอจ้าง'), add),
       h('div', { class: 'thead', 'aria-hidden': 'true' }, ['รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคารวม VAT', 'รวม (บาท)', ''].map(function (t) { return h('span', {}, t); })), list],
       [h('div', { class: 'tot' }, h('p', { class: 'grand' }, 'ยอดรวม ', totalEl, by), warn, miss), go]));
@@ -319,16 +326,17 @@
 
   /* ---------- ขั้น 3 ---------- */
   // ค่าที่ AI เสนอเองและยังไม่มีใครแก้
-  function guessed(r) { return r.items.some(function (i) { return i.src.price === 'ai' || (i.detail && i.src.detail === 'ai'); }); }
+  function guessed(r) { return [r.budget && r.budget_src, r.requester && r.requester_src, r.dept && r.dept_src].indexOf('ai') >= 0 || r.items.some(function (i) { return i.src.price === 'ai' || (i.detail && i.src.detail === 'ai'); }); }
   function left(r) { return r.items_found > 20 ? 'พบ ' + r.items_found + ' รายการ แต่ใบนี้ใส่ได้ 20 รายการแรก ให้แยกทำอีกใบ' : ''; }
+  function star(v, src) { return v && v + (src === 'ai' ? ' *' : ''); }
   function sheet() {
     var r = S.result, today = Core.today(), est = guessed(r);
     function row(k, v, c) { return h('div', { class: c || '' }, h('dt', {}, k), h('dd', {}, v || ' ')); }
     return h('article', { class: 'a4' },
       h('p', { class: 'stamp' }, 'เอกสารตัวอย่างเพื่อการนำเสนอ' + (!S.live ? ' ใช้ข้อมูลตัวอย่างที่เตรียมไว้' : S.sim ? ' ข้อมูลจาก AI จำลองสำหรับทดสอบ' : '')),
       h('h2', {}, 'ใบขอซื้อขอจ้าง'),
-      h('dl', {}, row('วันที่', Core.thaiDate(today), 'half'), row('ปีงบประมาณ', String(Core.fiscalYear(today)), 'half'), row('ผู้ขอ', S.requester, 'half'), row('หน่วยงาน', S.dept, 'half'),
-        row('เรื่อง', r.title), row('เหตุผลความจำเป็น', r.reason), row('วันที่ต้องใช้', Core.thaiDate(r.need_date), 'half'), row('งบที่แจ้ง', r.budget ? Core.money(r.budget) + ' บาท' + (Core.over(r) ? ' (เกินงบ ' + Core.money(Core.over(r)) + ' บาท)' : '') : '', 'half')),
+      h('dl', {}, row('วันที่', Core.thaiDate(today), 'half'), row('ปีงบประมาณ', String(Core.fiscalYear(today)), 'half'), row('ผู้ขอ', star(r.requester, r.requester_src), 'half'), row('หน่วยงาน', star(r.dept, r.dept_src), 'half'),
+        row('เรื่อง', r.title), row('เหตุผลความจำเป็น', r.reason), row('วันที่ต้องใช้', Core.thaiDate(r.need_date), 'half'), row('งบที่แจ้ง', r.budget ? star(Core.money(r.budget) + ' บาท', r.budget_src) + (Core.over(r) ? ' (เกินงบ ' + Core.money(Core.over(r)) + ' บาท)' : '') : '', 'half')),
       h('table', {}, h('thead', {}, h('tr', {}, ['ที่', 'รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคาต่อหน่วย', 'รวม (บาท)'].map(function (t) { return h('th', { scope: 'col' }, t); }))),
         h('tbody', {}, r.items.map(function (i, k) {
           return h('tr', {}, h('td', {}, String(k + 1)), h('td', {}, i.name, i.detail && h('small', {}, i.detail + (i.src.detail === 'ai' ? ' *' : ''))), h('td', {}, TYPES[i.type]), h('td', { class: 'r' }, String(i.qty)), h('td', {}, i.unit),
@@ -341,13 +349,13 @@
       S.votes.filter(function (v) { return v.note; }).map(function (v) { return h('p', { class: 'opinion' }, h('b', {}, 'ความเห็น' + v.role + ' '), v.note); }),
       h('div', { class: 'sign' }, ['ผู้ขอ', 'ผู้ตรวจสอบ', 'ผู้อนุมัติ'].map(function (t) {
         var v = S.votes.find(function (x) { return x.role === t; });
-        return h('div', {}, h('span', {}, v && v.name), h('p', {}, t), v && h('p', { class: 'res ' + v.act }, v.label), h('p', {}, v ? 'วันที่ ' + Core.thaiDate(v.date) : 'วันที่ ......../......../........'));
+        return h('div', {}, h('span', {}, v && signature(t)), v && v.name && h('p', {}, '(' + v.name + ')'), h('p', {}, t), v && h('p', {}, v.label), h('p', {}, v ? 'วันที่ ' + Core.thaiDate(v.date) : 'วันที่ ......../......../........'));
       })));
   }
   function fact(k, v) { return h('div', {}, h('dt', {}, k), h('dd', {}, v)); }
   function paper() {
     S.back = null;
-    var r = S.result, est = r.items.filter(function (i) { return i.src.price === 'ai'; }).length;
+    var r = Core.fill(S.result), est = r.items.filter(function (i) { return i.src.price === 'ai'; }).length;
     paint(2, scr('done-view', [h('aside', {}, h('h2', {}, 'ได้ใบขอซื้อขอจ้างแล้ว'), h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(r.items)) + ' บาท'), Core.over(r) > 0 && fact('เกินงบที่แจ้ง', Core.money(Core.over(r)) + ' บาท'), fact('รายการ', r.items.length + ' รายการ'), r.need_date && fact('ต้องใช้ภายใน', Core.thaiDate(r.need_date)), fact('ราคาที่ AI เสนอและยังไม่มีคนแก้', est ? est + ' รายการ' : 'ไม่มี')), h('p', { class: 'note' }, 'ไม่มีการบันทึกข้อมูลไว้ที่เซิร์ฟเวอร์ ปิดหน้านี้แล้วข้อมูลจะหายไป')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
       [btn('กลับไปแก้', 'btn amber', table), btn('พิมพ์หรือบันทึก PDF', 'btn blue', print), btn('ส่งตรวจสอบ', 'btn ok', consider)]));
@@ -383,7 +391,7 @@
     }
     paint(3 + S.votes.length, scr('done-view vote', [h('aside', {}, trail(),
       h('h2', { tabIndex: -1 }, 'คุณกำลังเป็น' + at.role),
-      h('ul', { class: 'checks', 'aria-label': 'ข้อสังเกตที่โปรแกรมตรวจจากใบ' }, Core.checks(S.result, S.requester, S.dept, Core.today()).map(function (c) { return h('li', { class: c.ok ? 'pass' : 'look' }, h('span', { class: 'sr' }, c.ok ? 'ผ่าน ' : 'ควรดู '), c.text); })),
+      h('ul', { class: 'checks', 'aria-label': 'ข้อสังเกตที่โปรแกรมตรวจจากใบ' }, Core.checks(S.result, Core.today()).map(function (c) { return h('li', { class: c.ok ? 'pass' : 'look' }, h('span', { class: 'sr' }, c.ok ? 'ผ่าน ' : 'ควรดู '), c.text); })),
       h('div', { class: 'choice', role: 'radiogroup', 'aria-label': at.result }, at.acts.map(function (a, i) { return [radios[i], h('label', { htmlFor: 'act-' + a[0], class: a[0] }, a[1])]; })), err,
       h('label', { class: 'fld' }, h('span', {}, 'ความเห็น'), note),
       h('label', { class: 'fld' }, h('span', {}, 'ชื่อ (ไม่บังคับ)'), name)),
@@ -394,15 +402,15 @@
     var no = S.votes[S.votes.length - 1].act === 'no';
     paint(4, scr('done-view vote', [h('aside', {}, h('h2', { tabIndex: -1, class: no ? 'no' : 'ok' }, no ? 'ไม่อนุมัติ' : 'อนุมัติแล้ว'), trail(),
       h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(S.result.items)) + ' บาท')),
-      h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้ตรวจสอบและผู้อนุมัติเอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
+      h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้ตรวจสอบและผู้อนุมัติเอง ลายเซ็นเป็นภาพจำลอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
       [btn('พิมพ์หรือบันทึก PDF', 'btn ok', print)]), 'aside h2');
     if (!no) { steps[4].className = 'done'; steps[4].removeAttribute('aria-current'); }
     var desk = stage.querySelector('.desk');
     desk.scrollTop = desk.scrollHeight; // ให้เห็นผลในช่องลงนามทันที
-    var last = stage.querySelector('.sign > :last-child .res');
-    if (last) last.classList.add('press-in');
-    if (!no) setTimeout(function () { if (last.isConnected) punch(last); }, 560);
+    var last = stage.querySelector('.sign > :last-child .ink');
+    if (last) last.classList.add('signing');
+    if (!no) setTimeout(function () { if (last.isConnected) punch(last); }, 1250);
   }
   // จัดใบ A4 ก่อนพิมพ์ ใช้ได้ทั้งปุ่มบนหน้าและ Ctrl/Cmd+P
   var pageStyle = h('style', {}, '@page{size:A4 portrait;margin:14mm}'), printBox = document.getElementById('printdoc'), deckTitle = document.title;

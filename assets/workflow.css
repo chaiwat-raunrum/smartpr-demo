@@ -154,7 +154,7 @@
   .heads { grid-template-columns: 1fr 1.15fr; gap: .45rem 1.6rem; }
   .heads .fld { grid-template-columns: 8rem 1fr; }
   .heads .reason, .heads .budget, .heads .dept { grid-template-columns: 13rem 1fr; }
-  .heads .who { grid-template-columns: 12rem 1fr; }
+  .heads .asker { grid-template-columns: 12rem 1fr; }
   .heads .fld > span:first-child { white-space: nowrap; padding-top: .4rem; }
   .check .wf-body { gap: .6rem; padding: .8rem 1.6rem; }
   #p3 .check input, #p3 .check select { min-height: max(32px, 2.38rem); padding-block: .2rem; font-size: max(13px, 1.04rem); }
@@ -295,7 +295,7 @@ div.lead { display: grid; gap: 1rem; width: 100%; }
   #p3 .done-view .wf-body { background: #e9edf5; border-radius: 0; grid-template-columns: 19rem 1fr; padding: 1.4rem 1.8rem 0; }
   .desk .a4 { box-shadow: 0 6px 24px rgba(15, 33, 87, .16); }
   .heads { grid-template-columns: 1fr 1fr; gap: .5rem 2rem; }
-  .heads .fld, .heads .who, .heads .reason, .heads .budget, .heads .dept { grid-template-columns: 12.5rem 1fr; }
+  .heads .fld, .heads .asker, .heads .reason, .heads .budget, .heads .dept { grid-template-columns: 12.5rem 1fr; }
   .heads .fld > span:first-child { text-align: left; }
   .item .del { background: none; box-shadow: none; }
 }
@@ -306,7 +306,7 @@ div.lead { display: grid; gap: 1rem; width: 100%; }
 }
 @media screen and (min-width: 900px) {
   .heads { grid-template-columns: 1fr 1.3fr; gap: .5rem 1.8rem; }
-  .heads .fld, .heads .who { grid-template-columns: 10.8rem 1fr; }
+  .heads .fld, .heads .asker { grid-template-columns: 10.8rem 1fr; }
   .heads .reason, .heads .budget, .heads .dept { grid-template-columns: 12.4rem 1fr; }
 }
 @media print { #p3 .shots h1, #p3 .shots figcaption { font-weight: 600; color: var(--navy); } #p3 { background: var(--mist); } }
