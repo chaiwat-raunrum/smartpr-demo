@@ -46,7 +46,9 @@
   function fresh() { return { text: '', file: null, sample: null, live: true, result: null, votes: [], back: null }; }
 
   function paint(step, nodes, focus) {
+    var old = stage.querySelector('.a4'), a = old && old.getBoundingClientRect();
     stage.replaceChildren.apply(stage, [].concat(nodes));
+    glide(a, stage.querySelector('.desk .a4'));
     document.getElementById('wftitle').textContent = steps[step].textContent;
     document.getElementById('wfback').hidden = step === 0;
     for (var i = 0; i < steps.length; i++) { steps[i].className = i < step ? 'done' : ''; i === step ? steps[i].setAttribute('aria-current', 'step') : steps[i].removeAttribute('aria-current'); }
@@ -65,6 +67,12 @@
     if (shown && innerWidth < 900) document.getElementById('p3').scrollIntoView();
     shown = true;
     if (focus) { var f = stage.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
+  }
+  // ใบร่างในหน้าตรวจขยับขยายไปเป็นใบจริง เห็นว่าเป็นใบเดียวกัน
+  function glide(a, el) {
+    if (!a || !a.width || !el || !el.animate || calm.matches) return;
+    var b = el.getBoundingClientRect(), k = a.width / b.width;
+    el.animate([{ transformOrigin: '0 0', transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + k + ')' }, { transformOrigin: '0 0', transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
   function paintMode(step) {
     var sample = FORCED || (step > 0 && !S.live), sim = !sample && (step > 0 ? S.sim : aiReady && aiSim), fake = sample || sim;
@@ -246,7 +254,7 @@
 
   function table() {
     S.votes = []; // แก้ใบแล้วต้องตรวจสอบและอนุมัติใหม่ทั้งหมด
-    var r = Core.fill(S.result), badBudget = false, totalEl = h('b'), budget, by = h('span', { class: 'overby', role: 'status' }), near = h('span', { class: 'be overnote' }), warn = h('p', { class: 'warn', role: 'status' }), miss = h('p', { class: 'miss' }), list = h('div', { class: 'items' });
+    var r = Core.fill(S.result), badBudget = false, totalEl = h('b'), budget, by = h('span', { class: 'overby', role: 'status' }), near = h('span', { class: 'be overnote' }), warn = h('p', { class: 'warn', role: 'status' }), miss = h('p', { class: 'miss' }), list = h('div', { class: 'items' }), peek = h('div', {});
     var go = btn('ใช่ สร้างเลย', 'btn ok', function () { Core.over(r) ? askOver() : paper(); }), add = btn('เพิ่มรายการ', 'btn blue small', function () {
       r.items.push({ type: '', name: '', detail: '', qty: null, unit: '', price: null, src: { name: 'user', detail: 'user', qty: 'user', unit: 'user', price: 'user' } });
       rows(); refresh();
@@ -313,11 +321,12 @@
       miss.textContent = m.length ? 'ยังขาด ' + m.slice(0, 3).join(', ') + (m.length > 3 ? ' และอีก ' + (m.length - 3) + ' ช่อง' : '') : '';
       go.disabled = m.length > 0;
       add.disabled = r.items.length >= 20;
+      peek.replaceChildren(sheet());
     }
     budget = field('งบที่แจ้ง (บาท)', 'budget', n(r.budget), r.budget ? r.budget_src : null, function (v) { r.budget = Core.num(v); r.budget_src = 'user'; badBudget = !!v.trim() && r.budget === null; }, { inputMode: 'decimal' }, function () { return n(r.budget); });
     budget.append(near);
     rows();
-    paint(1, scr('check', [
+    paint(1, scr('check', [h('div', { class: 'edit' },
       S.back && h('div', { class: 'sentback', role: 'status' }, h('b', {}, S.back.role + 'ส่งกลับแก้ไข'), h('p', {}, S.back.note)),
       h('div', { class: 'check-head' }, h('h2', {}, 'ต้องการแบบนี้ใช่ไหม'), h('p', { class: 'sum' }, r.summary), h('p', { class: 'hint' }, 'ช่องที่คุณไม่ได้บอก AI กรอกให้ แก้ได้ทุกช่อง')),
       h('div', { class: 'heads' },
@@ -325,10 +334,11 @@
         head('เหตุผลความจำเป็น', 'reason', 'reason', { maxLength: 1000 }),
         head('วันที่ต้องใช้', 'date', 'need_date', { type: 'date' }),
         budget,
-        head('ผู้ขอ (ไม่บังคับ)', 'asker', 'requester', { maxLength: 100 }),
-        head('หน่วยงาน (ไม่บังคับ)', 'dept', 'dept', { maxLength: 100 })),
+        head('ผู้ขอ', 'asker', 'requester', { maxLength: 100 }),
+        head('หน่วยงาน', 'dept', 'dept', { maxLength: 100 })),
       h('div', { class: 'items-head' }, h('h3', {}, 'รายการขอซื้อขอจ้าง'), add),
-      h('div', { class: 'thead', 'aria-hidden': 'true' }, ['รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคารวม VAT', 'รวม (บาท)', ''].map(function (t) { return h('span', {}, t); })), list],
+      h('div', { class: 'thead', 'aria-hidden': 'true' }, ['รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคารวม VAT', 'รวม (บาท)', ''].map(function (t) { return h('span', {}, t); })), list),
+      h('div', { class: 'peek', 'aria-hidden': 'true', inert: true }, h('p', {}, 'ใบที่จะได้'), peek)],
       [h('div', { class: 'tot' }, h('p', { class: 'grand' }, 'ยอดรวม ', totalEl, by), warn, miss), go]));
     refresh();
   }
@@ -342,19 +352,19 @@
     var r = S.result, today = Core.today(), est = guessed(r);
     function row(k, v, c) { return h('div', { class: c || '' }, h('dt', {}, k), h('dd', {}, v || ' ')); }
     return h('article', { class: 'a4' },
-      h('p', { class: 'stamp' }, 'เอกสารตัวอย่างเพื่อการนำเสนอ' + (!S.live ? ' ใช้ข้อมูลตัวอย่างที่เตรียมไว้' : S.sim ? ' ข้อมูลจาก AI จำลองสำหรับทดสอบ' : '')),
       h('h2', {}, 'ใบขอซื้อขอจ้าง'),
       h('dl', {}, row('วันที่', Core.thaiDate(today), 'half'), row('ปีงบประมาณ', String(Core.fiscalYear(today)), 'half'), row('ผู้ขอ', star(r.requester, r.requester_src), 'half'), row('หน่วยงาน', star(r.dept, r.dept_src), 'half'),
         row('เรื่อง', star(r.title, r.title_src)), row('เหตุผลความจำเป็น', star(r.reason, r.reason_src)), row('วันที่ต้องใช้', star(Core.thaiDate(r.need_date), r.need_date_src), 'half'), row('งบที่แจ้ง', r.budget ? star(Core.money(r.budget) + ' บาท', r.budget_src) + (Core.over(r) ? ' (เกินงบ ' + Core.money(Core.over(r)) + ' บาท)' : '') : '', 'half')),
       h('table', {}, h('thead', {}, h('tr', {}, ['ที่', 'รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคาต่อหน่วย', 'รวม (บาท)'].map(function (t) { return h('th', { scope: 'col' }, t); }))),
         h('tbody', {}, r.items.map(function (i, k) {
-          return h('tr', {}, h('td', {}, String(k + 1)), h('td', {}, i.name, i.detail && h('small', {}, i.detail + (i.src.detail === 'ai' ? ' *' : ''))), h('td', {}, TYPES[i.type]), h('td', { class: 'r' }, String(i.qty)), h('td', {}, i.unit),
+          return h('tr', {}, h('td', {}, String(k + 1)), h('td', {}, i.name, i.detail && h('small', {}, i.detail + (i.src.detail === 'ai' ? ' *' : ''))), h('td', {}, TYPES[i.type]), h('td', { class: 'r' }, i.qty == null ? '' : String(i.qty)), h('td', {}, i.unit),
             h('td', { class: 'r' }, Core.money(i.price) + (i.src.price === 'ai' ? ' *' : '')), h('td', { class: 'r' }, Core.money(Core.line(i.qty, i.price))));
         })),
         h('tfoot', {}, h('tr', {}, h('th', { colSpan: 6, scope: 'row' }, 'ยอดรวมทั้งสิ้น (รวมภาษีมูลค่าเพิ่ม)'), h('td', { class: 'r' }, Core.money(Core.total(r.items)))))),
       h('p', { class: 'sum-m' }, 'ยอดรวม ' + Core.money(Core.total(r.items)) + ' บาท'),
       left(r) && h('p', { class: 'star' }, left(r)),
-      est && h('p', { class: 'star' }, '* AI เสนอ ต้องตรวจสอบก่อนใช้จริง'),
+      h('div', { class: 'marks' }, est && h('p', { class: 'star' }, '* AI เสนอ ต้องตรวจสอบก่อนใช้จริง'),
+        h('p', { class: 'stamp' }, 'เอกสารตัวอย่างเพื่อการนำเสนอ' + (!S.live ? ' ใช้ข้อมูลตัวอย่างที่เตรียมไว้' : S.sim ? ' ข้อมูลจาก AI จำลองสำหรับทดสอบ' : ''))),
       S.votes.filter(function (v) { return v.note; }).map(function (v) { return h('p', { class: 'opinion' }, h('b', {}, 'ความเห็น' + v.role + ' '), v.note); }),
       h('div', { class: 'sign' }, ['ผู้ขอ', 'ผู้ตรวจสอบ', 'ผู้อนุมัติ'].map(function (t, i) {
         var v = i ? S.votes[i - 1] : r.requester && { name: star(r.requester, r.requester_src), date: today, label: '' };
@@ -381,7 +391,7 @@
   function trail() {
     return h('ol', { class: 'trail' }, ROLES.map(function (x, i) {
       var v = S.votes[i];
-      return h('li', { class: v ? v.act : i === S.votes.length ? 'now' : '' }, h('b', {}, x.role), h('span', {}, v ? v.label + (v.name ? ' โดย ' + v.name : '') : i === S.votes.length ? x.now : 'รอ'));
+      return h('li', { class: v ? v.act : i === S.votes.length ? 'now' : '' }, h('b', {}, x.role), h('span', {}, v ? [v.label + ' ', v.name && h('span', { class: 'nw' }, 'โดย ' + v.name)] : i === S.votes.length ? x.now : 'รอ'));
     }));
   }
   function consider() {
