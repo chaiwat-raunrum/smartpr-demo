@@ -4,8 +4,32 @@
   var SRC = { user: 'จากคุณ', file: 'จากไฟล์', ai: 'AI เสนอ' };
   var EXT = /\.(pdf|jpe?g|png|docx|xlsx)$/i, MB = 1048576;
   var FORCED = new URLSearchParams(location.search).get('demo') === '1' || /\.github\.io$/.test(location.hostname); // GitHub Pages ไม่มี PHP จึงใช้ได้แต่ตัวอย่าง
+  var LIVE = window.LIVE; // มีเฉพาะชุดที่เปิดเป็นหน้าใน Claude (claude/live.js) เรียก AI จากเบราว์เซอร์แทน api/
   var stage = document.getElementById('stage'), modeEl = document.getElementById('mode'), steps = document.getElementById('steps').children;
   var S, run = 0, abort = null, aiReady = null, aiSim = false, shown = false, freshEnd;
+  // เสียงพูดเป็นข้อความ: ในหน้า Claude ใช้บริการของ Claude ที่อื่นใช้ของเบราว์เซอร์ · ได้ null = ซ่อนปุ่มพูด
+  var voice = null, voiceReady = (LIVE ? LIVE.voice() : Promise.resolve(webVoice())).then(function (v) { voice = v; });
+  function webVoice() {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition, r = null;
+    var WHY = { 'not-allowed': 'not_granted', 'audio-capture': 'no_mic', 'service-not-allowed': 'unavailable', 'language-not-supported': 'unavailable', 'no-speech': 'no_speech', aborted: 'stopped' };
+    return R && isSecureContext ? {
+      start: function (on) {
+        var why = 'stopped', me = r = new R();
+        me.lang = 'th-TH'; me.continuous = me.interimResults = true;
+        me.onstart = function () { on.state('listening'); };
+        me.onerror = function (e) { why = WHY[e.error] || 'upstream_error'; };
+        me.onend = function () { on.state('idle', why); };
+        me.onresult = function (e) {
+          for (var i = e.resultIndex, guess = ''; i < e.results.length; i++) e.results[i].isFinal ? on.final(e.results[i][0].transcript) : guess += e.results[i][0].transcript;
+          on.partial(guess);
+        };
+        on.state('starting');
+        me.start();
+      },
+      stop: function () { if (r) r.stop(); }
+    } : null;
+  }
+  addEventListener('hashchange', function () { if (voice) voice.stop(); }); // เปลี่ยนหน้าแล้วต้องไม่ฟังต่อ
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   function h(tag, props) {
@@ -26,6 +50,7 @@
   // ไอคอนเป็นลายเส้นคงที่ในไฟล์นี้ ไม่มีข้อความจากภายนอก
   var ICONS = {
     clip: '<path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/>',
     notebook: '<rect x="4.5" y="5" width="15" height="10" rx="1.5"/><path d="M2.500 19h19"/>',
     aircon: '<rect x="3" y="5" width="18" height="7" rx="1.5"/><path d="M6.5 9h7M7 15.500c0 1.5-1 1.5-1 3M12 15.500c0 1.5-1 1.5-1 3M17 15.500c0 1.5-1 1.5-1 3"/>',
     office: '<path d="M6 3h8l4.5 4.5V21H6z"/><path d="M14 3v4.5h4.5M9 12h6.5M9 15h6.5M9 18h4"/>'
@@ -101,9 +126,44 @@
       if (S.file) chip.append(h('span', { class: 'chip' }, S.file.name, h('button', { type: 'button', 'aria-label': 'เอาไฟล์ออก', on: { click: function () { S.file = null; S.sample = null; mark(); } } }, '×')));
       stage.querySelectorAll('.pick').forEach(function (b) { b.setAttribute('aria-pressed', S.sample && b.dataset.id === S.sample.id ? 'true' : 'false'); });
     }
+    // พูดแทนพิมพ์: คำที่ยังฟังไม่จบแสดงต่อท้ายไว้ก่อน จบวลีแล้วจึงเก็บจริง
+    var HINT = box.placeholder, talk = null, sendAfter = false;
+    var micText = h('span', {}, 'พูด'), heard = h('span', { class: 'sr', role: 'status' });
+    var mic = h('button', { type: 'button', class: 'attach mic', hidden: true, on: { click: function () { talk ? voice.stop() : listen(); } } }, icon('mic'), micText);
+    var SORRY = {
+      not_granted: 'ยังไม่ได้อนุญาตให้ใช้ไมโครโฟน เปิดสิทธิ์ของหน้านี้แล้วกดพูดใหม่ หรือพิมพ์แทน', no_mic: 'ไม่พบไมโครโฟน ตรวจการเชื่อมต่อแล้วกดพูดใหม่ หรือพิมพ์แทน',
+      no_speech: 'ไม่ได้ยินเสียงพูด กดพูดแล้วลองใหม่', unavailable: 'เครื่องหรือบัญชีนี้ยังแปลงเสียงภาษาไทยไม่ได้ พิมพ์แทนได้', rate_limited: 'ไมโครโฟนกำลังถูกใช้อยู่ รอสักครู่แล้วกดพูดใหม่', upstream_error: 'แปลงเสียงไม่สำเร็จ กดพูดใหม่ หรือพิมพ์แทน'
+    };
+    function micState(st) {
+      var on = st !== 'idle';
+      mic.classList.toggle('on', st === 'listening'); drop.classList.toggle('listening', st === 'listening');
+      micText.textContent = { idle: 'พูด', starting: 'กำลังเปิดไมค์', listening: 'หยุดพูด', finishing: 'กำลังเก็บคำ' }[st];
+      box.readOnly = on; box.placeholder = st === 'listening' ? 'กำลังฟัง พูดสิ่งที่ต้องการได้เลย' : HINT;
+      heard.textContent = st === 'listening' ? 'กำลังฟัง' : '';
+    }
+    function listen() {
+      var my = talk = {}, kept = box.value.trimEnd(), had = kept;
+      function put(guess) { if (my !== talk || !box.isConnected) return; box.value = S.text = (kept + guess).slice(0, 2000); box.scrollTop = box.scrollHeight; }
+      function glue(t) { return kept ? (/^\s/.test(t) ? t : ' ' + t) : t.trimStart(); }
+      err.textContent = ''; S.sample = null; mark();
+      voice.start({
+        partial: function (t) { put(t && glue(t)); },
+        final: function (t) { if (t.trim()) kept += glue(t); put(''); },
+        state: function (st, why) {
+          if (my !== talk) return;
+          micState(st);
+          if (st !== 'idle') return;
+          put(''); talk = null; go.disabled = false;
+          if (why === 'unavailable') mic.hidden = true;
+          err.textContent = why === 'no_speech' && kept !== had ? '' : SORRY[why] || '';
+          if (sendAfter) { sendAfter = false; if (!err.textContent) send(); } else if (box.isConnected) box.focus({ preventScroll: true });
+        }
+      });
+    }
     function send() {
-      if (!S.text.trim() && !S.file) { err.textContent = 'พิมพ์สิ่งที่ต้องการ หรือแนบไฟล์ก่อน'; box.focus(); return; }
-      if (FORCED) return S.sample ? useSample(S.sample) : fail('demo', 'โหมดนี้ใช้ได้เฉพาะตัวอย่างที่เตรียมไว้ เลือกหนึ่งเรื่องด้านล่าง');
+      if (talk) { sendAfter = go.disabled = true; voice.stop(); return; } // รอคำสุดท้ายก่อนส่ง
+      if (!S.text.trim() && !S.file) { err.textContent = (voice ? 'พูดหรือพิมพ์' : 'พิมพ์') + 'สิ่งที่ต้องการ หรือแนบไฟล์ก่อน'; box.focus(); return; }
+      if (FORCED) return S.sample ? useSample(S.sample) : fail('demo', 'หน้านี้ไม่มี AI สด จึงสร้างใบได้จากตัวอย่างที่เตรียมไว้เท่านั้น เลือกหนึ่งเรื่องด้านล่าง');
       callAi(null);
     }
     var go = btn('ให้ AI ช่วย', 'btn ok', send);
@@ -111,9 +171,10 @@
       dragover: function (e) { e.preventDefault(); drop.classList.add('over'); },
       dragleave: function () { drop.classList.remove('over'); },
       drop: function (e) { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files[0]); }
-    } }, box, h('div', { class: 'bar' }, input, h('label', { class: 'attach', htmlFor: 'file' }, icon('clip'), 'แนบไฟล์'), chip, go));
+    } }, box, h('div', { class: 'bar' }, input, h('label', { class: 'attach', htmlFor: 'file' }, icon('clip'), 'แนบไฟล์'), mic, heard, chip, go));
     function choose(s) {
       var my = ++run;
+      if (talk) { talk = null; sendAfter = false; voice.stop(); micState('idle'); }
       S = fresh(); S.text = box.value = s.text; S.sample = s; err.textContent = '';
       if (s.file && FORCED) S.file = { name: s.file };
       mark();
@@ -123,12 +184,18 @@
         if (my === run) { S.file = new File([b], s.file); mark(); }
       }).catch(function () { if (my === run) err.textContent = 'โหลดไฟล์ตัวอย่างไม่ได้ ตรวจอินเทอร์เน็ตแล้วเลือกใหม่'; }).finally(function () { if (my === run) go.disabled = false; });
     }
+    var how = h('span', {}, 'พิมพ์สั้น ๆ'), sound = h('span', {});
+    voiceReady.then(function () {
+      if (!voice) return;
+      mic.hidden = false; how.textContent = 'พูดหรือพิมพ์สั้น ๆ';
+      sound.textContent = LIVE ? ' เสียงพูดแปลงเป็นข้อความโดยบริการของ Claude' : FORCED ? ' ลองพูดให้ขึ้นเป็นข้อความได้ เสียงจะถูกส่งให้บริการของเบราว์เซอร์แปลง' : ' เสียงพูดแปลงเป็นข้อความโดยบริการของเบราว์เซอร์';
+    });
     paint(0, scr('ask', h('div', { class: 'lead' },
-      h('div', { class: 'hello' }, h('label', { htmlFor: 'want' }, 'อยากได้อะไร บอกได้เลย'), h('p', {}, 'พิมพ์สั้น ๆ ด้วยคำของคุณเอง หรือแนบไฟล์ที่มีอยู่ AI จะจัดเป็นใบขอซื้อขอจ้างให้คุณตรวจก่อน')),
+      h('div', { class: 'hello' }, h('label', { htmlFor: 'want' }, 'อยากได้อะไร บอกได้เลย'), h('p', {}, how, ' ด้วยคำของคุณเอง หรือแนบไฟล์ที่มีอยู่ AI จะจัดเป็นใบขอซื้อขอจ้างให้คุณตรวจก่อน')),
       drop, err,
-      h('p', { class: 'note' }, FORCED ? 'หน้านี้ใช้ตัวอย่างที่เตรียมไว้ เลือกหนึ่งเรื่องด้านล่าง ไม่มีการส่งข้อความหรือไฟล์ออกไป' : 'รับ PDF, รูปภาพ, Word และ Excel ไม่เกิน 10 MB และไม่เกิน 20 รายการ ข้อความและไฟล์จะถูกส่งให้ผู้ให้บริการ AI อย่าใส่ข้อมูลลับหรือข้อมูลส่วนบุคคล'),
+      h('p', { class: 'note' }, FORCED ? 'หน้านี้สร้างใบได้จากตัวอย่างด้านล่างเท่านั้น ข้อความและไฟล์ไม่ถูกส่งออกไป' : 'รับ PDF, รูปภาพ, Word และ Excel ไม่เกิน 10 MB และไม่เกิน 20 รายการ ข้อความและไฟล์จะถูกส่งให้' + (LIVE ? ' Claude ผ่านบัญชีที่เปิดหน้านี้' : 'ผู้ให้บริการ AI') + ' อย่าใส่ข้อมูลลับหรือข้อมูลส่วนบุคคล', sound),
       h('div', { class: 'try' }, h('p', {}, 'ลองจากตัวอย่าง'), picks(choose)),
-      !FORCED && teamBox())), focus ? '#want' : null);
+      !FORCED && !LIVE && teamBox())), focus ? '#want' : null);
     mark();
   }
   function teamBox() {
@@ -151,19 +218,20 @@
     var my = ++run, t0 = Date.now(), ctl = abort = new AbortController(), timedOut = false;
     var sec = h('span', {}, '0');
     var tick = setInterval(function () { sec.textContent = Math.floor((Date.now() - t0) / 1000); }, 500);
-    var kill = setTimeout(function () { timedOut = true; ctl.abort(); }, 50000);
+    var kill = setTimeout(function () { timedOut = true; ctl.abort(); }, LIVE ? 180000 : 50000); // ใน Claude นับเวลาที่ผู้ใช้กดอนุญาตครั้งแรกด้วย
     S.live = true;
     paint(answers ? 1 : 0, scr('wait', h('div', { class: 'swal', role: 'status' }, h('div', { class: 'reading' }, flying(), ghost()), h('h2', {}, answers ? 'AI กำลังสรุปใหม่จากคำตอบ' : S.file ? 'AI กำลังอ่านข้อความและไฟล์' : 'AI กำลังอ่านความต้องการ'),
       h('p', {}, 'ผ่านไป ', sec, ' วินาที'), h('div', { class: 'acts' }, S.sample && btn('ดูตัวอย่างสำรอง', 'btn blue', function () { ctl.abort(); useSample(S.sample); }), btn('ยกเลิก', 'btn red', function () { run++; ctl.abort(); ask(true); })))));
     modeEl.textContent = '';
     (S.file ? shrink(S.file) : Promise.resolve(null)).then(function (f) {
+      if (LIVE) return LIVE.understand(S.text, f, answers, ctl.signal);
       var d = new FormData();
       d.append('text', S.text);
       if (f) d.append('file', f, f.name);
       if (answers) d.append('answers', JSON.stringify(answers));
       var code = store();
-      return fetch('api/understand.php', { method: 'POST', body: d, signal: ctl.signal, headers: code ? { 'X-Team-Code': code } : {} });
-    }).then(function (r) { return r.json(); }).then(function (j) {
+      return fetch('api/understand.php', { method: 'POST', body: d, signal: ctl.signal, headers: code ? { 'X-Team-Code': code } : {} }).then(function (r) { return r.json(); });
+    }).then(function (j) {
       if (my !== run) return;
       if (!j.ok) return fail(j.code, j.message, answers);
       S.result = j.result; S.sim = j.sim !== false; S.badCode = !!store() && !j.team;
@@ -377,7 +445,7 @@
     var r = Core.fill(S.result), est = r.items.filter(function (i) { return i.src.price === 'ai'; }).length;
     paint(2, scr('done-view', [h('aside', {}, h('h2', {}, 'ได้ใบขอซื้อขอจ้างแล้ว'), h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(r.items)) + ' บาท'), Core.over(r) > 0 && fact('เกินงบที่แจ้ง', Core.money(Core.over(r)) + ' บาท'), fact('รายการ', r.items.length + ' รายการ'), r.need_date && fact('ต้องใช้ภายใน', Core.thaiDate(r.need_date)), fact('ราคาที่ AI เสนอและยังไม่มีคนแก้', est ? est + ' รายการ' : 'ไม่มี')), h('p', { class: 'note' }, 'ไม่มีการบันทึกข้อมูลไว้ที่เซิร์ฟเวอร์ ปิดหน้านี้แล้วข้อมูลจะหายไป')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
-      [btn('กลับไปแก้', 'btn amber', table), btn('พิมพ์หรือบันทึก PDF', 'btn blue', print), btn('ส่งตรวจสอบ', 'btn ok', consider)]));
+      [btn('กลับไปแก้', 'btn amber', table), !LIVE && btn('พิมพ์หรือบันทึก PDF', 'btn blue', print), btn('ส่งตรวจสอบ', 'btn ok', consider)]));
     countUp(stage.querySelector('.brief dd'), Core.total(r.items));
   }
 
@@ -424,7 +492,7 @@
       h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(S.result.items)) + ' บาท')),
       h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้ตรวจสอบและผู้อนุมัติเอง ชื่อที่ใส่ไว้ให้เป็นชื่อสมมติ ลายเซ็นเป็นภาพจำลอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
-      [btn('พิมพ์หรือบันทึก PDF', 'btn ok', print)]), 'aside h2');
+      [LIVE ? btn('ทำใบใหม่', 'btn ok', restart) : btn('พิมพ์หรือบันทึก PDF', 'btn ok', print)]), 'aside h2'); // หน้าใน Claude สั่งพิมพ์ไม่ได้
     if (!no) { steps[4].className = 'done'; steps[4].removeAttribute('aria-current'); }
     var desk = stage.querySelector('.desk');
     desk.scrollTop = desk.scrollHeight; // ให้เห็นผลในช่องลงนามทันที
@@ -449,5 +517,5 @@
   document.getElementById('wfback').onclick = restart;
   S = fresh();
   ask(false);
-  if (!FORCED) fetch('api/status.php').then(function (r) { return r.json(); }).then(function (j) { aiReady = !!j.ai; aiSim = j.sim !== false; }, function () { aiReady = false; }).then(function () { if (stage.dataset.step === '1' && stage.querySelector('.ask')) paintMode(0); });
+  if (!FORCED) (LIVE ? LIVE.status() : fetch('api/status.php').then(function (r) { return r.json(); })).then(function (j) { aiReady = !!j.ai; aiSim = j.sim !== false; }, function () { aiReady = false; }).then(function () { if (stage.dataset.step === '1' && stage.querySelector('.ask')) paintMode(0); });
 })();

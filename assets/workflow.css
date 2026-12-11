@@ -64,7 +64,13 @@ div.lead { position: relative; display: grid; gap: 1.1rem; width: 100%; }
 .bar .btn { margin-left: auto; border-radius: 10px; }
 .attach { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: 0 .8rem; border-radius: 10px; color: var(--pri-d); font-weight: 700; cursor: pointer; }
 .attach:hover { background: #eaf0ff; }
+.mic { border: 0; background: none; font: inherit; font-weight: 700; } .mic[hidden] { display: none; }
+.mic.on, .mic.on:hover { background: var(--bad); color: #fff; } .mic.on .ic { animation: hear 1.2s ease-in-out infinite alternate; }
+@keyframes hear { to { transform: scale(1.22); } }
+.write.listening { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(200, 40, 40, .14), 0 16px 40px rgba(16, 27, 56, .1); }
+@media (prefers-reduced-motion: reduce) { .mic.on .ic { animation: none; } }
 .bar .sr:focus-visible + .attach { outline: 3px solid var(--pri); }
+@media (max-width: 520px) { .write .bar .btn { flex: 1 1 100%; } } /* ปุ่มส่งอยู่แถวของตัวเอง ไม่ขยับเมื่อป้ายปุ่มพูดยาวขึ้น */
 .try { display: grid; gap: .6rem; } .try > p { font-weight: 700; }
 .picks { display: grid; gap: .6rem; }
 .pick { display: grid; grid-template-columns: auto 1fr; column-gap: .9rem; align-content: start; text-align: left; background: #fff; border: 1px solid var(--bd2); border-radius: 10px; padding: .85rem 1rem; transition: border-color .2s, box-shadow .2s; }
