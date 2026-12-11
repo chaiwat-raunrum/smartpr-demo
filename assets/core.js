@@ -22,7 +22,7 @@ var Core = (function () {
     today: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
     missing: function (r) {
       var out = [];
-      if (!r.title.trim()) out.push('ชื่อเรื่อง');
+      if (!r.title.trim() && !r.title_ai) out.push('ชื่อเรื่อง');
       if (!r.items.length) out.push('รายการอย่างน้อย 1 รายการ');
       r.items.forEach(function (i, n) {
         var at = ' รายการที่ ' + (n + 1);
@@ -34,10 +34,17 @@ var Core = (function () {
       });
       return out;
     },
-    // ช่องที่ผู้ใช้ไม่ได้กรอก เติมให้พร้อมป้าย AI เสนอ — งบใช้ยอดรวมที่โปรแกรมคิด ผู้ขอและหน่วยงานใช้ค่าที่ AI เสนอมา
-    fill: function (r) {
+    // ช่องที่ผู้ใช้ไม่ได้กรอก เติมให้พร้อมป้าย AI เสนอ — งบใช้ยอดรวมที่โปรแกรมคิด วันที่ใช้ของ AI ถ้าไม่มีหรือเลยแล้วใช้อีก 14 วัน (ข้ามเสาร์อาทิตย์) ช่องอื่นใช้ค่าที่ AI เสนอมา
+    fill: function (r, today) {
+      today = today || this.today();
+      if (!r.need_date || (r.need_date_src === 'ai' && r.need_date < today)) {
+        var p = parts(today), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 14));
+        while (d.getUTCDay() % 6 === 0) d.setUTCDate(d.getUTCDate() + 1);
+        r.need_date = d.toISOString().slice(0, 10); r.need_date_src = 'ai';
+      }
+      ['title', 'reason'].forEach(function (k) { if (r[k + '_ai'] === undefined) r[k + '_ai'] = r[k]; });
       if (!r.budget || r.budget_src === 'ai') { r.budget = total(r.items) || null; r.budget_src = 'ai'; }
-      ['requester', 'dept'].forEach(function (k) {
+      ['title', 'reason', 'requester', 'dept'].forEach(function (k) {
         if (r[k + '_src'] === 'ai' && r[k]) r[k + '_ai'] = r[k];
         if (!(r[k] || '').trim()) { r[k] = r[k + '_ai'] || ''; r[k + '_src'] = 'ai'; }
       });
@@ -49,7 +56,7 @@ var Core = (function () {
       out.push(!r.budget ? { ok: false, text: 'ไม่ได้แจ้งงบ' } : r.budget_src === 'ai' ? { ok: false, text: 'งบเป็นค่าที่ AI เสนอตามยอดรวม' } : x ? { ok: false, text: 'เกินงบที่แจ้ง ' + m(x) + ' บาท' } : { ok: true, text: 'ยอดรวมไม่เกินงบที่แจ้ง' });
       out.push(ai ? { ok: false, text: 'ราคา ' + ai + ' รายการเป็นราคาที่ AI เสนอ' } : { ok: true, text: 'ไม่มีราคาที่ AI เสนอค้างอยู่' });
       var days = a && Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - Date.UTC(b[0], b[1] - 1, b[2])) / 864e5);
-      out.push(!a ? { ok: false, text: 'ไม่ได้ระบุวันที่ต้องใช้' } : days < 0 ? { ok: false, text: 'เลยวันที่ต้องใช้แล้ว' } : days === 0 ? { ok: false, text: 'ต้องใช้วันนี้' } : { ok: true, text: 'เหลือ ' + days + ' วันก่อนวันที่ต้องใช้' });
+      out.push(!a ? { ok: false, text: 'ไม่ได้ระบุวันที่ต้องใช้' } : days < 0 ? { ok: false, text: 'เลยวันที่ต้องใช้แล้ว' } : days === 0 ? { ok: false, text: 'ต้องใช้วันนี้' } : r.need_date_src === 'ai' ? { ok: false, text: 'วันที่ต้องใช้เป็นค่าที่ AI เสนอ' } : { ok: true, text: 'เหลือ ' + days + ' วันก่อนวันที่ต้องใช้' });
       function pick(f) { return [['requester', 'ผู้ขอ'], ['dept', 'หน่วยงาน']].filter(function (k) { return f((r[k[0]] || '').trim(), r[k[0] + '_src']); }).map(function (k) { return k[1]; }).join('และ'); }
       var no = pick(function (v) { return !v; }), by = pick(function (v, s) { return v && s === 'ai'; });
       out.push(no ? { ok: false, text: 'ไม่ได้ระบุ' + no } : by ? { ok: false, text: by + 'เป็นค่าที่ AI เสนอ' } : { ok: true, text: 'ระบุผู้ขอและหน่วยงานแล้ว' });

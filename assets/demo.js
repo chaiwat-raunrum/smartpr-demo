@@ -228,7 +228,7 @@
     }
     paint(1, scr('qa', h('div', { class: 'lead' }, h('div', { class: 'you' }, h('p', { class: 'hint' }, 'คุณบอกว่า'), said()),
       h('div', { class: 'reply' }, h('h2', {}, 'ต้องการแบบนี้ใช่ไหม'), h('p', { class: 'sum' }, S.result.summary)),
-      h('p', { class: 'more' }, 'ขอถามเพิ่ม ' + qs.length + ' ข้อ ไม่รู้ก็ข้ามได้'),
+      h('p', { class: 'more' }, 'ขอถามเพิ่ม ' + qs.length + ' ข้อ ไม่รู้ก็ข้ามได้ AI กรอกให้ก่อน'),
       h('div', { class: 'qs' }, qs.map(function (q, i) { return row(q.ask, 'q' + i, [inputs[i], q.field === 'need_date' && thaiHint(inputs[i])]); }))),
       [btn('ข้าม', 'btn amber', function () { next(true); }), h('button', { type: 'submit', class: 'btn ok' }, 'ส่งคำตอบ')],
       { on: { submit: function (e) { e.preventDefault(); next(false); } } }), '#q0');
@@ -239,6 +239,7 @@
     var s = h('span', { class: 'be' });
     function up() { s.textContent = Core.thaiDate(input.value); }
     input.addEventListener('input', up);
+    input.addEventListener('blur', up);
     up();
     return s;
   }
@@ -252,15 +253,22 @@
       list.lastChild.querySelector('input').focus();
     });
     function tag(src) { return h('i', { class: 'src ' + src }, SRC[src]); }
-    // ช่องกรอกที่รู้ที่มา เมื่อผู้ใช้แก้ ป้ายเปลี่ยนเป็น จากคุณ
-    function field(label, cls, value, src, set, opt) {
+    // ช่องกรอกที่รู้ที่มา เมื่อผู้ใช้แก้ ป้ายเปลี่ยนเป็น จากคุณ · fill = ค่าที่ใส่คืนให้เมื่อผู้ใช้ออกจากช่องโดยเว้นว่าง
+    function field(label, cls, value, src, set, opt, fill) {
       var t = src && tag(src), i = h('input', Object.assign({ value: value, 'aria-label': label, class: src === 'ai' ? 'hl' : '', on: { input: function () {
         set(i.value); i.classList.remove('hl');
         if (t) { t.className = 'src user'; t.textContent = SRC.user; }
         refresh();
+      }, blur: function () {
+        if (!fill || !t || i.value.trim()) return;
+        Core.fill(r);
+        if (!fill()) return;
+        i.value = fill(); i.classList.add('hl'); t.className = 'src ai'; t.textContent = SRC.ai;
+        refresh();
       } } }, opt || {}));
       return h('label', { class: 'fld ' + cls }, h('span', {}, label), i, t, i.type === 'date' && thaiHint(i));
     }
+    function head(label, cls, key, opt) { return field(label, cls, r[key], r[key] && r[key + '_src'], function (v) { r[key] = v; r[key + '_src'] = 'user'; }, opt, function () { return r[key]; }); }
     function n(v) { if (v == null) return ''; var p = String(v).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+$)/g, ','); return p.join('.'); }
     function rows() {
       list.replaceChildren.apply(list, r.items.map(function (it, k) {
@@ -306,19 +314,19 @@
       go.disabled = m.length > 0;
       add.disabled = r.items.length >= 20;
     }
-    budget = field('งบที่แจ้ง (บาท)', 'budget', n(r.budget), r.budget ? r.budget_src : null, function (v) { r.budget = Core.num(v); r.budget_src = 'user'; badBudget = !!v.trim() && r.budget === null; }, { inputMode: 'decimal', placeholder: 'เว้นว่างไว้ ใช้ยอดรวม' });
+    budget = field('งบที่แจ้ง (บาท)', 'budget', n(r.budget), r.budget ? r.budget_src : null, function (v) { r.budget = Core.num(v); r.budget_src = 'user'; badBudget = !!v.trim() && r.budget === null; }, { inputMode: 'decimal' }, function () { return n(r.budget); });
     budget.append(near);
     rows();
     paint(1, scr('check', [
       S.back && h('div', { class: 'sentback', role: 'status' }, h('b', {}, S.back.role + 'ส่งกลับแก้ไข'), h('p', {}, S.back.note)),
-      h('div', { class: 'check-head' }, h('h2', {}, 'ต้องการแบบนี้ใช่ไหม'), h('p', { class: 'sum' }, r.summary), h('p', { class: 'hint' }, 'AI ร่างชื่อเรื่อง เหตุผล และประเภทให้ แก้ได้ทุกช่อง')),
+      h('div', { class: 'check-head' }, h('h2', {}, 'ต้องการแบบนี้ใช่ไหม'), h('p', { class: 'sum' }, r.summary), h('p', { class: 'hint' }, 'ช่องที่คุณไม่ได้บอก AI กรอกให้ แก้ได้ทุกช่อง')),
       h('div', { class: 'heads' },
-        field('ชื่อเรื่อง', 'title', r.title, null, function (v) { r.title = v; }, { maxLength: 200 }),
-        field('เหตุผลความจำเป็น', 'reason', r.reason, null, function (v) { r.reason = v; }, { maxLength: 1000 }),
-        field('วันที่ต้องใช้', 'date', r.need_date, r.need_date ? r.need_date_src : null, function (v) { r.need_date = v; r.need_date_src = 'user'; }, { type: 'date' }),
+        head('ชื่อเรื่อง', 'title', 'title', { maxLength: 200 }),
+        head('เหตุผลความจำเป็น', 'reason', 'reason', { maxLength: 1000 }),
+        head('วันที่ต้องใช้', 'date', 'need_date', { type: 'date' }),
         budget,
-        field('ผู้ขอ (ไม่บังคับ)', 'asker', r.requester, r.requester && r.requester_src, function (v) { r.requester = v; r.requester_src = 'user'; }, { maxLength: 100, placeholder: r.requester_ai ? 'เว้นว่างไว้ AI เติมให้' : '' }),
-        field('หน่วยงาน (ไม่บังคับ)', 'dept', r.dept, r.dept && r.dept_src, function (v) { r.dept = v; r.dept_src = 'user'; }, { maxLength: 100, placeholder: r.dept_ai ? 'เว้นว่างไว้ AI เติมให้' : '' })),
+        head('ผู้ขอ (ไม่บังคับ)', 'asker', 'requester', { maxLength: 100 }),
+        head('หน่วยงาน (ไม่บังคับ)', 'dept', 'dept', { maxLength: 100 })),
       h('div', { class: 'items-head' }, h('h3', {}, 'รายการขอซื้อขอจ้าง'), add),
       h('div', { class: 'thead', 'aria-hidden': 'true' }, ['รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคารวม VAT', 'รวม (บาท)', ''].map(function (t) { return h('span', {}, t); })), list],
       [h('div', { class: 'tot' }, h('p', { class: 'grand' }, 'ยอดรวม ', totalEl, by), warn, miss), go]));
@@ -327,7 +335,7 @@
 
   /* ---------- ขั้น 3 ---------- */
   // ค่าที่ AI เสนอเองและยังไม่มีใครแก้
-  function guessed(r) { return [r.budget && r.budget_src, r.requester && r.requester_src, r.dept && r.dept_src].indexOf('ai') >= 0 || r.items.some(function (i) { return i.src.price === 'ai' || (i.detail && i.src.detail === 'ai'); }); }
+  function guessed(r) { return ['title', 'reason', 'need_date', 'budget', 'requester', 'dept'].some(function (k) { return r[k] && r[k + '_src'] === 'ai'; }) || r.items.some(function (i) { return i.src.price === 'ai' || (i.detail && i.src.detail === 'ai'); }); }
   function left(r) { return r.items_found > 20 ? 'พบ ' + r.items_found + ' รายการ แต่ใบนี้ใส่ได้ 20 รายการแรก ให้แยกทำอีกใบ' : ''; }
   function star(v, src) { return v && v + (src === 'ai' ? ' *' : ''); }
   function sheet() {
@@ -337,7 +345,7 @@
       h('p', { class: 'stamp' }, 'เอกสารตัวอย่างเพื่อการนำเสนอ' + (!S.live ? ' ใช้ข้อมูลตัวอย่างที่เตรียมไว้' : S.sim ? ' ข้อมูลจาก AI จำลองสำหรับทดสอบ' : '')),
       h('h2', {}, 'ใบขอซื้อขอจ้าง'),
       h('dl', {}, row('วันที่', Core.thaiDate(today), 'half'), row('ปีงบประมาณ', String(Core.fiscalYear(today)), 'half'), row('ผู้ขอ', star(r.requester, r.requester_src), 'half'), row('หน่วยงาน', star(r.dept, r.dept_src), 'half'),
-        row('เรื่อง', r.title), row('เหตุผลความจำเป็น', r.reason), row('วันที่ต้องใช้', Core.thaiDate(r.need_date), 'half'), row('งบที่แจ้ง', r.budget ? star(Core.money(r.budget) + ' บาท', r.budget_src) + (Core.over(r) ? ' (เกินงบ ' + Core.money(Core.over(r)) + ' บาท)' : '') : '', 'half')),
+        row('เรื่อง', star(r.title, r.title_src)), row('เหตุผลความจำเป็น', star(r.reason, r.reason_src)), row('วันที่ต้องใช้', star(Core.thaiDate(r.need_date), r.need_date_src), 'half'), row('งบที่แจ้ง', r.budget ? star(Core.money(r.budget) + ' บาท', r.budget_src) + (Core.over(r) ? ' (เกินงบ ' + Core.money(Core.over(r)) + ' บาท)' : '') : '', 'half')),
       h('table', {}, h('thead', {}, h('tr', {}, ['ที่', 'รายการ', 'ประเภท', 'จำนวน', 'หน่วย', 'ราคาต่อหน่วย', 'รวม (บาท)'].map(function (t) { return h('th', { scope: 'col' }, t); }))),
         h('tbody', {}, r.items.map(function (i, k) {
           return h('tr', {}, h('td', {}, String(k + 1)), h('td', {}, i.name, i.detail && h('small', {}, i.detail + (i.src.detail === 'ai' ? ' *' : ''))), h('td', {}, TYPES[i.type]), h('td', { class: 'r' }, String(i.qty)), h('td', {}, i.unit),
