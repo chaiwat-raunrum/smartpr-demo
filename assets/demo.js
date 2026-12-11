@@ -350,7 +350,7 @@
       S.votes.filter(function (v) { return v.note; }).map(function (v) { return h('p', { class: 'opinion' }, h('b', {}, 'ความเห็น' + v.role + ' '), v.note); }),
       h('div', { class: 'sign' }, ['ผู้ขอ', 'ผู้ตรวจสอบ', 'ผู้อนุมัติ'].map(function (t, i) {
         var v = i ? S.votes[i - 1] : r.requester && { name: star(r.requester, r.requester_src), date: today, label: '' };
-        return h('div', {}, h('span', {}, v && signature(t)), h('p', {}, '(' + (v && v.name || '....................') + ')'), h('p', {}, t), S.votes.length ? h('p', {}, v && v.label || '\u00a0') : null, h('p', {}, v ? 'วันที่ ' + Core.thaiDate(v.date) : 'วันที่ ......../......../........'));
+        return h('div', {}, h('span', {}, v && signature(t)), h('p', {}, '(' + (v ? v.name : i && ROLES[i - 1].name || '....................') + ')'), h('p', {}, t), S.votes.length ? h('p', {}, v && v.label || '\u00a0') : null, h('p', {}, v ? 'วันที่ ' + Core.thaiDate(v.date) : 'วันที่ ......../......../........'));
       })));
   }
   function fact(k, v) { return h('div', {}, h('dt', {}, k), h('dd', {}, v)); }
@@ -365,9 +365,10 @@
 
   /* ---------- ขั้น 4 ตรวจสอบ และขั้น 5 อนุมัติ ---------- */
   // เดินตามช่องลงนามในใบ: ผู้ตรวจสอบ แล้วผู้อนุมัติ · เดโมไม่มีล็อกอิน ผู้ใช้สวมบทเองทั้งสองคน
+  // name = ชื่อสมมติที่ใส่ไว้ให้ แก้ในช่องชื่อได้ ลบจนว่างจะใช้ชื่อนี้
   var ROLES = [
-    { role: 'ผู้ตรวจสอบ', now: 'กำลังตรวจสอบ', result: 'ผลตรวจสอบ', acts: [['ok', 'เห็นควรอนุมัติ'], ['back', 'ส่งกลับแก้ไข']] },
-    { role: 'ผู้อนุมัติ', now: 'รออนุมัติ', result: 'ผลอนุมัติ', acts: [['ok', 'อนุมัติ'], ['back', 'ส่งกลับแก้ไข'], ['no', 'ไม่อนุมัติ']] }
+    { role: 'ผู้ตรวจสอบ', name: 'วิชัย รอบคอบ', now: 'กำลังตรวจสอบ', result: 'ผลตรวจสอบ', acts: [['ok', 'เห็นควรอนุมัติ'], ['back', 'ส่งกลับแก้ไข']] },
+    { role: 'ผู้อนุมัติ', name: 'อารีย์ มั่นคง', now: 'รออนุมัติ', result: 'ผลอนุมัติ', acts: [['ok', 'อนุมัติ'], ['back', 'ส่งกลับแก้ไข'], ['no', 'ไม่อนุมัติ']] }
   ];
   function trail() {
     return h('ol', { class: 'trail' }, ROLES.map(function (x, i) {
@@ -379,7 +380,7 @@
     var at = ROLES[S.votes.length], last = S.votes[S.votes.length - 1];
     if (!at || (last && last.act === 'no')) return verdict();
     var err = h('p', { class: 'err', role: 'alert' });
-    var note = h('textarea', { id: 'vote-note', maxLength: 300, rows: 2 }), name = h('input', { id: 'vote-name', maxLength: 100, autocomplete: 'off' });
+    var note = h('textarea', { id: 'vote-note', maxLength: 300, rows: 2 }), name = h('input', { id: 'vote-name', value: at.name, maxLength: 100, autocomplete: 'off' });
     var radios = at.acts.map(function (a) { return h('input', { type: 'radio', name: 'act', class: 'sr', value: a[0], id: 'act-' + a[0], on: { change: function () { err.textContent = ''; } } }); });
     function save(e) {
       e.preventDefault();
@@ -387,7 +388,7 @@
       if (!act) { err.textContent = 'เลือก' + at.result + 'ก่อน'; radios[0].focus(); return; }
       if (act !== 'ok' && !text) { err.textContent = 'บอกเหตุผลด้วย ผู้ขอจะได้รู้ว่าต้องทำอะไรต่อ'; note.focus(); return; }
       if (act === 'back') { S.back = { role: at.role, note: text }; return table(); }
-      S.votes.push({ role: at.role, act: act, label: at.acts[n][1], note: text, name: name.value.trim(), date: Core.today() });
+      S.votes.push({ role: at.role, act: act, label: at.acts[n][1], note: text, name: name.value.trim() || at.name, date: Core.today() });
       consider();
     }
     paint(3 + S.votes.length, scr('done-view vote', [h('aside', {}, trail(),
@@ -395,7 +396,7 @@
       h('ul', { class: 'checks', 'aria-label': 'ข้อสังเกตที่โปรแกรมตรวจจากใบ' }, Core.checks(S.result, Core.today()).map(function (c) { return h('li', { class: c.ok ? 'pass' : 'look' }, h('span', { class: 'sr' }, c.ok ? 'ผ่าน ' : 'ควรดู '), c.text); })),
       h('div', { class: 'choice', role: 'radiogroup', 'aria-label': at.result }, at.acts.map(function (a, i) { return [radios[i], h('label', { htmlFor: 'act-' + a[0], class: a[0] }, a[1])]; })), err,
       h('label', { class: 'fld' }, h('span', {}, 'ความเห็น'), note),
-      h('label', { class: 'fld' }, h('span', {}, 'ชื่อ (ไม่บังคับ)'), name)),
+      h('label', { class: 'fld' }, h('span', {}, 'ชื่อ-นามสกุล'), name)),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
       [S.votes.length ? null : btn('กลับไปดูใบ', 'btn amber', paper), h('button', { type: 'submit', class: 'btn ok' }, 'บันทึก' + at.result)], { on: { submit: save } }), 'aside h2');
   }
@@ -403,7 +404,7 @@
     var no = S.votes[S.votes.length - 1].act === 'no';
     paint(4, scr('done-view vote', [h('aside', {}, h('h2', { tabIndex: -1, class: no ? 'no' : 'ok' }, no ? 'ไม่อนุมัติ' : 'อนุมัติแล้ว'), trail(),
       h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(S.result.items)) + ' บาท')),
-      h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้ตรวจสอบและผู้อนุมัติเอง ลายเซ็นเป็นภาพจำลอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
+      h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้ตรวจสอบและผู้อนุมัติเอง ชื่อที่ใส่ไว้ให้เป็นชื่อสมมติ ลายเซ็นเป็นภาพจำลอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
       [btn('พิมพ์หรือบันทึก PDF', 'btn ok', print)]), 'aside h2');
     if (!no) { steps[4].className = 'done'; steps[4].removeAttribute('aria-current'); }
