@@ -37,7 +37,7 @@
 
   /* 2 */
   .who td:last-child > * { position: relative; }
-  #p2.live .who .ai::after { content: 'คนทำ'; position: absolute; inset: 3px 1.2rem; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #fff; color: var(--deep); font-weight: 600; transform-origin: 50% 0; animation: flip .5s calc(.9s + var(--k) * .42s) both cubic-bezier(.5, 0, .8, .5); }
+  #p2.live .who .ai::after { content: 'คนทำ'; position: absolute; inset: 3px 1.2rem; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #fff; color: var(--deep); font-weight: 700; transform-origin: 50% 0; animation: flip .5s calc(.9s + var(--k) * .42s) both cubic-bezier(.5, 0, .8, .5); }
   .who tr:nth-child(2) { --k: 0; } .who tr:nth-child(3) { --k: 1; } .who tr:nth-child(4) { --k: 2; } .who tr:nth-child(5) { --k: 3; }
   @keyframes flip { 0% { transform: perspective(40rem) rotateX(0); } 99% { opacity: 1; } 100% { transform: perspective(40rem) rotateX(-92deg); opacity: 0; } }
   /* ตัวเลขนับถอยหลังพร้อมแถวที่พลิก ตัวจริงเป็นตัวโปร่งพื้นลาย ตัวนับวาดด้วย ::after ที่รับพื้นเดียวกัน */
@@ -70,7 +70,7 @@
   .punch i { animation: scatter 1.5s calc(var(--c) * .02s) both cubic-bezier(.1, .7, .4, 1); }
   @keyframes scatter { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(var(--x), var(--y)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 14rem)); } }
   .flying { display: block; position: absolute; inset: 0; }
-  .flying span { position: absolute; right: 50%; top: calc(10% + var(--i) * 11%); font-weight: 600; color: var(--pri-d); white-space: nowrap; opacity: 0; animation: flyin 3.2s calc(var(--i) * .4s) infinite ease-in; z-index: 1; }
+  .flying span { position: absolute; right: 50%; top: calc(10% + var(--i) * 11%); font-weight: 700; color: var(--pri-d); white-space: nowrap; opacity: 0; animation: flyin 3.2s calc(var(--i) * .4s) infinite ease-in; z-index: 1; }
   @keyframes flyin { 0% { opacity: 0; transform: translateX(-27rem); } 12% { opacity: 1; } 42% { opacity: 1; transform: translateX(-18rem); } 52%, 100% { opacity: 0; transform: translateX(-15rem) scale(.8); } }
 }
 

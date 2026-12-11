@@ -4,7 +4,7 @@
   --deep: #0b1d4f; --glow: #1d429f; --blue: #2a62dd; --pen: #1d3f9c; --sky: #a9bff5; --mist: #eef2fa; --paper: #fff; --ink: #101b38; --dim: #55617a; --line: #d5dceb; --mark: #ffd94f; --ok: #1f8a66; --bad: #c8291f;
   /* ชุดขนาดตัวอักษรของสไลด์ (1rem = 1% ของความกว้างจอ) มีขั้นต่ำเป็น px ให้จอเล็กยังอ่านออก */
   --t-hero: 4.9rem; --t-h1: 3.1rem; --t-h2: max(16px, 1.42rem); --t-lead: max(14px, 1.26rem); --t-body: max(13px, 1.12rem); --t-small: max(12px, .96rem);
-  --serif: 'Noto Serif Thai', 'Thonburi', serif; --text: 'IBM Plex Sans Thai', 'Thonburi', sans-serif; --doc: 'Sarabun', 'Thonburi', sans-serif;
+  --text: 'Sarabun', 'Thonburi', sans-serif; /* ฟอนต์เดียวกับใบขอซื้อ ใช้ทุกหน้า */
 }
 * { box-sizing: border-box; min-width: 0; }
 html { font-size: 14px; -webkit-text-size-adjust: 100%; }
@@ -25,29 +25,29 @@ p.lead, .say, .path p, .q p, .pilot h2 { text-wrap: pretty; }
 .slide { position: relative; padding: 3.2rem 1.4rem; }
 .deep { background: radial-gradient(circle at 78% 42%, var(--glow), var(--deep) 62%) var(--deep); color: #fff; overflow: hidden; }
 .on-paper { background: #fff; }
-.slide h1 { font: 600 2.1rem/1.4 var(--serif); }
-.slide h2 { font: 600 1.2rem/1.4 var(--text); }
+.slide h1 { font: 700 2.1rem/1.4 var(--text); }
+.slide h2 { font: 700 1.2rem/1.4 var(--text); }
 p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem; }
 .deep p.lead { color: #dbe5ff; }
 .fine { color: var(--dim); font-size: 1rem; margin-top: 1.2rem; }
-.brand { font: 700 1.3rem/1 'Bai Jamjuree', var(--text); margin-bottom: 1.4rem; display: flex; align-items: center; gap: .45em; }
+.brand { font: 700 1.3rem/1 var(--text); margin-bottom: 1.4rem; display: flex; align-items: center; gap: .45em; }
 .mark { width: 1.35em; height: 1.35em; flex: none; } .mark .ln { fill: none; stroke: var(--deep); stroke-width: 2.4; stroke-linecap: round; }
 .rosette { position: absolute; width: 34rem; aspect-ratio: 1; right: -17rem; top: -9rem; background: url(rosette.svg) center / contain no-repeat; opacity: .42; pointer-events: none; }
-.src { font: 500 .85rem/1.5 var(--text); padding: 0 .5em; border-radius: 4px; white-space: nowrap; color: var(--dim); background: var(--mist); }
+.src { font: 700 .85rem/1.5 var(--text); padding: 0 .5em; border-radius: 4px; white-space: nowrap; color: var(--dim); background: var(--mist); }
 .src.file { color: var(--blue); }
 .src.ai, .hl { color: var(--ink); background: var(--mark); }
 .hl { padding-inline: .25em; border-radius: 3px; }
 
 /* ---------- 1 ประโยคเดียว กลายเป็นใบ ---------- */
-.cta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.6rem; padding: 0 1.7rem; border-radius: 99px; background: #fff; color: var(--deep); font: 600 1.1rem/1 var(--text); text-decoration: none; }
+.cta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.6rem; padding: 0 1.7rem; border-radius: 99px; background: #fff; color: var(--deep); font: 700 1.1rem/1 var(--text); text-decoration: none; }
 .cta:hover { background: #dfe8ff; }
 #team { margin-top: 1.4rem; color: #dbe5ff; }
 .s1-r { margin-top: 2.4rem; }
 .saybar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .8rem .7rem 1.2rem; background: #fff; color: var(--ink); text-decoration: none; border-radius: 14px; box-shadow: 0 1.2rem 3rem rgba(3, 10, 36, .45); }
 .saybar .line { font-size: 1.1rem; line-height: 1.6; }
-.saybar b { font-weight: 500; display: inline-block; border-radius: 4px; }
-.saybar .go { flex: none; background: var(--ok); color: #fff; font-weight: 600; border-radius: 9px; padding: .45rem 1rem; }
-.paper { position: relative; margin: -1.2rem .6rem 0; padding: 2.6rem 1.2rem 1.4rem; background: url(band.svg) 50% 1.6rem / auto .9rem no-repeat, #fff; color: #111; font-family: var(--doc); border-radius: 3px; box-shadow: 0 2rem 5rem rgba(3, 10, 36, .5); }
+.saybar b { font-weight: 400; display: inline-block; border-radius: 4px; }
+.saybar .go { flex: none; background: var(--ok); color: #fff; font-weight: 700; border-radius: 9px; padding: .45rem 1rem; }
+.paper { position: relative; margin: -1.2rem .6rem 0; padding: 2.6rem 1.2rem 1.4rem; background: url(band.svg) 50% 1.6rem / auto .9rem no-repeat, #fff; color: #111; font-family: var(--text); border-radius: 3px; box-shadow: 0 2rem 5rem rgba(3, 10, 36, .5); }
 .paper .ttl { font-weight: 700; font-size: 1.35rem; text-align: center; margin: .5rem 0 .8rem; }
 .paper dl > div { display: flex; gap: .8em; padding: .18em 0; }
 .paper dt { font-weight: 700; white-space: nowrap; } .paper dd { flex: 1; border-bottom: 1px dotted #8b94a8; }
@@ -65,12 +65,12 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 /* ---------- 2 จาก 6 เหลือ 2 ตัวเลขแกะลายแบบบนธนบัตร ---------- */
 .s2 h1 > span { display: block; }
 .denom { font-size: 1.5rem; color: var(--ink); }
-.denom b { font-weight: 600; line-height: 1; }
+.denom b { font-weight: 700; line-height: 1; }
 .denom .was { font-size: 4.5rem; color: #aeb9cf; }
 .denom .roll { font-size: 8rem; display: inline-block; position: relative; padding: .12em .06em; margin: -.12em 0; color: #0000; background: url(rosette.svg) 50% 42% / 22rem no-repeat, url(rosette.svg) 50% 42% / 22rem no-repeat, linear-gradient(var(--glow), var(--deep)); -webkit-background-clip: text; background-clip: text; }
 .who { width: 100%; border-collapse: separate; border-spacing: 0 3px; margin-top: 2rem; table-layout: fixed; }
-.who th { text-align: left; font-weight: 500; }
-.who thead th { font-weight: 600; padding: 0 .6rem .5rem; white-space: nowrap; }
+.who th { text-align: left; font-weight: 700; }
+.who thead th { font-weight: 700; padding: 0 .6rem .5rem; white-space: nowrap; }
 .who tbody th { padding: .6rem .4rem .6rem 0; line-height: 1.4; }
 .who td { position: relative; padding: .6rem; line-height: 1.4; }
 .who td::before { content: ''; display: inline-block; width: 1.2em; height: 1.2em; margin-right: .5em; vertical-align: -.22em; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
@@ -78,7 +78,7 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 .who .hum { --g: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7.5' r='4.5'/%3E%3Cpath d='M3 21c0-5 4-7.500 9-7.500s9 2.500 9 7.500z'/%3E%3C/svg%3E"); }
 .who .ai { --g: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9l-5 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z'/%3E%3C/svg%3E"); }
 .who td:last-child { background: var(--deep); color: var(--sky); }
-.who .hum:last-child { background: #fff; color: var(--deep); font-weight: 600; box-shadow: inset 0 0 0 2px var(--deep); }
+.who .hum:last-child { background: #fff; color: var(--deep); font-weight: 700; box-shadow: inset 0 0 0 2px var(--deep); }
 
 /* ---------- 4 สี่คำถาม พร้อมหลักฐานที่กดลองได้ ---------- */
 .qna { display: grid; gap: 2rem; margin-top: 1.8rem; }
@@ -89,11 +89,11 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 .calc #cq { min-width: 1.5em; text-align: center; }
 .calc button { width: 2.6rem; height: 2.6rem; border: 1px solid #b9c8ea; border-radius: 8px; background: #fff; color: var(--blue); font-weight: 700; line-height: 1; }
 .calc button:hover { background: #dfe8fc; }
-#cw { font-size: .92em; color: #17694d; } #cw.over { color: var(--bad); font-weight: 600; }
-.fakebtn { border: 0; min-height: 44px; background: var(--ok); border-radius: 9px; color: #fff; font-weight: 600; padding: .4rem 1.3rem; }
+#cw { font-size: .92em; color: #17694d; } #cw.over { color: var(--bad); font-weight: 700; }
+.fakebtn { border: 0; min-height: 44px; background: var(--ok); border-radius: 9px; color: #fff; font-weight: 700; padding: .4rem 1.3rem; }
 .press [aria-pressed=true] { background: #fff; color: var(--dim); box-shadow: inset 0 0 0 1px var(--line); }
 .flow.ev { flex-wrap: nowrap; gap: 0; align-items: flex-start; padding-inline: .6rem; }
-.flow li { flex: 1; text-align: center; position: relative; padding-top: 1.9rem; line-height: 1.4; font-weight: 600; }
+.flow li { flex: 1; text-align: center; position: relative; padding-top: 1.9rem; line-height: 1.4; font-weight: 700; }
 .flow li::before { content: ''; position: absolute; top: .3rem; left: calc(50% - .5rem); width: 1rem; height: 1rem; border-radius: 50%; background: var(--deep); z-index: 1; }
 .flow li:nth-child(2)::before { background: var(--mist); box-shadow: inset 0 0 0 2px var(--deep); }
 .flow li + li::after { content: ''; position: absolute; top: calc(.8rem - 1px); right: 50%; width: 100%; height: 2px; background: #b3c2e4; }
@@ -108,7 +108,7 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 .pilot { background: url(band.svg) 50% 1.2rem / auto .9rem no-repeat, #fff; color: var(--ink); border-radius: 3px; padding: 3.2rem 1.5rem 1.5rem; margin-top: 2.4rem; display: grid; gap: 1.4rem; }
 .pilot dl { display: grid; gap: 1.2rem; }
 .pilot dt { color: var(--dim); font-size: 1rem; }
-.pilot dd { font-weight: 600; line-height: 1.45; }
+.pilot dd { font-weight: 700; line-height: 1.45; }
 .ic { width: 1.6em; height: 1.6em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pilot .ic { width: 2.2rem; height: 2.2rem; color: var(--blue); }
 .tryit { margin-top: 1rem; display: flex; gap: 1.2rem; align-items: center; }
@@ -116,10 +116,10 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 .tryit a { color: var(--blue); overflow-wrap: anywhere; }
 
 /* ---------- ใบ A4 ---------- */
-.a4 { background: url(band.svg) 50% 0 / auto .9em no-repeat, #fff; background-origin: content-box; color: #000; font: 1rem/1.5 var(--doc); padding: 1.4rem; overflow-x: auto; }
+.a4 { background: url(band.svg) 50% 0 / auto .9em no-repeat, #fff; background-origin: content-box; color: #000; font: 1rem/1.5 var(--text); padding: 1.4rem; overflow-x: auto; }
 .a4 .marks { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5em; margin-top: .6em; }
 .a4 .stamp { font-size: .9em; color: #444; margin-left: auto; }
-.a4 h2 { text-align: center; font: 700 1.5em/1.4 var(--doc); margin: 0 0 .6em; padding-top: 1.1em; }
+.a4 h2 { text-align: center; font: 700 1.5em/1.4 var(--text); margin: 0 0 .6em; padding-top: 1.1em; }
 .a4 dl { display: grid; grid-template-columns: 1fr 1fr; gap: .35em 1.5em; }
 .a4 dl > div { grid-column: 1 / -1; display: flex; gap: .7em; }
 .a4 dl > .half { grid-column: auto; }
@@ -170,7 +170,7 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
   .pager { position: relative; padding: 0 1rem; }
   .pager a, .pager button { min-height: max(34px, 2.6rem); font-size: var(--t-small); padding: 0 1.2rem; }
   .pager button { display: inline-flex; font-size: 1.8rem; }
-  .pager [aria-current] { color: var(--blue); font-weight: 600; }
+  .pager [aria-current] { color: var(--blue); font-weight: 700; }
   #ink { position: absolute; top: -1px; height: 2px; background: var(--blue); }
   /* หน้าน้ำเงิน แถบเลื่อนหน้าเป็นพื้นเดียวกัน ภาพไม่ถูกตัดครึ่ง */
   :is([data-page=p1], [data-page=p5]) .pager { background: #08163d; border-color: #24397c; color: var(--sky); }
@@ -190,7 +190,7 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
   .s1-l { align-self: center; padding-bottom: 2rem; }
   .brand { font-size: var(--t-h2); margin-bottom: 3rem; }
   .slide .s1-l h1 { font-size: var(--t-hero); line-height: 1.34; white-space: nowrap; }
-  .s1-l p.lead { margin-top: 1.6rem; max-width: 30rem; }
+  .s1-l p.lead { margin-top: 1.6rem; max-width: 27rem; }
   .cta { font-size: var(--t-lead); min-height: max(40px, 3.4rem); padding: 0 2.2rem; margin-top: 2.2rem; }
   .s1-r { align-self: center; margin: 0; }
   .saybar { margin-left: -4.5rem; margin-right: 3rem; padding: .85rem .9rem .85rem 1.8rem; border-radius: 1.1rem; }
@@ -276,6 +276,6 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
   .shots > div { align-self: center; }
   .shots > div p { margin-top: 1rem; color: var(--dim); }
   .shots img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 4px; }
-  .shots figcaption { font: 600 var(--t-lead)/1 var(--text); padding-top: .9rem; }
+  .shots figcaption { font: 700 var(--t-lead)/1 var(--text); padding-top: .9rem; }
 }
 @media screen and (max-width: 899px) { .s4-l .rosette { display: none; } }
