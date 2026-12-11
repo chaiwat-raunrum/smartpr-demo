@@ -33,6 +33,7 @@
   function icon(name) { var t = document.createElement('template'); t.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; return t.content.firstChild; }
   // ลายเซ็นจำลอง เป็นลายเส้นคงที่ ไม่ใช่ลายเซ็นของใคร
   var SIGNS = {
+    'ผู้ขอ': 'M16 12C22 3 33 3 31 11S17 25 21 28 35 20 40 16s3 10 7 9 5-9 9-9 0 9 4 8 6-19 10-20-6 21-1 20 8-9 12-8 1 8 6 7 10-5 18-8M28 34c20-3 42-4 60-2',
     'ผู้ตรวจสอบ': 'M8 25C13 9 22 2 24 8S13 29 18 27 29 11 33 12s-4 12 1 11 7-10 11-9-2 9 3 8 7-8 11-7-1 7 4 6 9-9 13-8 0 7 6 6 14-6 26-10M20 33c24-4 52-5 80-4',
     'ผู้อนุมัติ': 'M14 30C20 14 30 1 35 4S22 30 27 29 44 4 49 6 38 27 44 25s9-14 14-12-5 11 1 10 9-6 14-6 5 4 12 1 14-9 22-14M10 20c20-6 44-9 62-8'
   };
@@ -347,9 +348,9 @@
       left(r) && h('p', { class: 'star' }, left(r)),
       est && h('p', { class: 'star' }, '* AI เสนอ ต้องตรวจสอบก่อนใช้จริง'),
       S.votes.filter(function (v) { return v.note; }).map(function (v) { return h('p', { class: 'opinion' }, h('b', {}, 'ความเห็น' + v.role + ' '), v.note); }),
-      h('div', { class: 'sign' }, ['ผู้ขอ', 'ผู้ตรวจสอบ', 'ผู้อนุมัติ'].map(function (t) {
-        var v = S.votes.find(function (x) { return x.role === t; });
-        return h('div', {}, h('span', {}, v && signature(t)), v && v.name && h('p', {}, '(' + v.name + ')'), h('p', {}, t), v && h('p', {}, v.label), h('p', {}, v ? 'วันที่ ' + Core.thaiDate(v.date) : 'วันที่ ......../......../........'));
+      h('div', { class: 'sign' }, ['ผู้ขอ', 'ผู้ตรวจสอบ', 'ผู้อนุมัติ'].map(function (t, i) {
+        var v = i ? S.votes[i - 1] : r.requester && { name: star(r.requester, r.requester_src), date: today, label: '' };
+        return h('div', {}, h('span', {}, v && signature(t)), h('p', {}, '(' + (v && v.name || '....................') + ')'), h('p', {}, t), S.votes.length ? h('p', {}, v && v.label || '\u00a0') : null, h('p', {}, v ? 'วันที่ ' + Core.thaiDate(v.date) : 'วันที่ ......../......../........'));
       })));
   }
   function fact(k, v) { return h('div', {}, h('dt', {}, k), h('dd', {}, v)); }
