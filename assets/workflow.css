@@ -1,6 +1,6 @@
 /* หน้าเดโม — โครงแบบหน้า Workflow ของ BizSmartFlow: เมนูซ้าย, breadcrumb, การ์ด, เลขขั้นตอนวงกลม, ป้ายซ้ายช่องขวา, ปุ่มท้ายการ์ดชิดขวา
    ใช้ Sarabun ฟอนต์เดียวกับใบขอซื้อทั้งระบบ */
-#p3 { --pri: #4680ff; --pri-d: #2a62dd; --warnc: #d98200; --txt: #101b38; --mut: #5a6680; --bd: #c4cddd; --bd2: #e3e8f2; --th: #f6f8fc;
+#p3 { --tick-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.500 4.800 4.800L19.500 7'/%3E%3C/svg%3E"); --pri: #4680ff; --pri-d: #2a62dd; --warnc: #d98200; --txt: #101b38; --mut: #5a6680; --bd: #c4cddd; --bd2: #e3e8f2; --th: #f6f8fc;
   background: #edf1f8; color: var(--txt); padding: 0; }
 #p3 h1, #p3 h2, #p3 h3 { font-family: var(--text); font-weight: 700; margin: 0; }
 .wf-side { display: none; }
@@ -8,7 +8,8 @@
 .wf-crumb { flex-basis: 100%; color: var(--sky); font-size: 1rem; }
 .wf-crumb svg { width: 1.1em; height: 1.1em; fill: currentColor; vertical-align: -.15em; }
 #p3 #wftitle { font-size: 1.4rem; line-height: 1.3; margin-right: auto; }
-.mode.fake { background: #fff4cc; color: #674700; padding: .15rem .8rem; border-radius: 99px; }
+/* ป้ายที่มาของผล ไม่ใช้สีเหลือง เพราะเหลืองหมายถึงค่าที่ AI เสนอเท่านั้น */
+.mode.fake { background: #fff; color: var(--txt); padding: .25rem 1rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--bd); } .mode.fake::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .55em; border-radius: 50%; background: var(--warnc); vertical-align: .08em; }
 .wf-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(16, 27, 56, .06), 0 14px 40px rgba(16, 27, 56, .09); margin: -2.6rem .8rem 1rem; }
 
 .steps { display: flex; justify-content: center; counter-reset: s; padding: 1rem .3rem .8rem; border-bottom: 1px solid var(--bd2); }
@@ -16,7 +17,7 @@
 .steps li::before { content: counter(s); position: relative; z-index: 1; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; margin: 0 auto .35rem; border-radius: 50%; background: #fff; color: var(--mut); box-shadow: inset 0 0 0 1.5px var(--bd); font-weight: 700; }
 .steps li + li::after { content: ''; position: absolute; top: calc(1.15rem - 1px); right: 50%; width: 100%; height: 2px; background: linear-gradient(var(--ok) 0 0) 0 / 0 100% no-repeat, var(--bd2); }
 .steps li.done + li::after { background-size: 100% 100%, auto; }
-.steps .done::before { content: '✓'; background: var(--ok); color: #fff; box-shadow: none; }
+.steps .done::before { content: var(--tick-w); line-height: 0; background: var(--ok); color: #fff; box-shadow: none; }
 .steps [aria-current] { color: var(--txt); font-weight: 700; }
 .steps [aria-current]::before { background: var(--deep); color: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px var(--deep); }
 
@@ -29,6 +30,7 @@
 #p3 input:not(.sr), #p3 textarea, #p3 select { width: 100%; min-height: 42px; border: 1px solid var(--bd); border-radius: 7px; background: #fff; padding: .4rem .8rem; font-size: max(16px, 1.07rem); transition: border-color .15s, box-shadow .15s; }
 #p3 :is(input, textarea, select):hover { border-color: #93a2c0; }
 #p3 :is(input, textarea, select):focus { outline: 0; border-color: var(--pri-d); box-shadow: 0 0 0 3px rgba(42, 98, 221, .18); }
+#p3 select { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6680' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right .5rem center / 1.1em no-repeat #fff; }
 #p3 textarea { display: block; min-height: 7em; resize: vertical; line-height: 1.6; }
 /* ค่าที่ AI เสนอ: แถบเหลืองริมช่องกับป้าย ไม่ระบายทั้งช่อง ตัวหนังสือยังเป็นพระเอก */
 #p3 input.hl { background: linear-gradient(90deg, var(--mark) 0 4px, #0000 4px) no-repeat, linear-gradient(90deg, #fff8dc, #fffef8 60%); padding-left: calc(.8rem + 2px); }
@@ -36,7 +38,7 @@
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 44px; padding: .35rem 1.2rem; border: 0; border-radius: 8px; font: 700 1.07rem/1.3 var(--text); background: #fff; color: var(--txt); box-shadow: inset 0 0 0 1px var(--bd); cursor: pointer; }
 .btn.ok { background: var(--ok); color: #fff; font-weight: 700; box-shadow: 0 1px 0 #0f5a41, 0 6px 16px rgba(31, 138, 102, .26); }
 .btn.blue { color: var(--pri-d); } .btn.red { color: var(--bad); }
-.btn.ok::before { content: '✓'; } .btn.red::before { content: '↩'; } .btn.del::before { content: none; }
+:is(.btn.ok, .btn.red)::before { content: ''; width: 1.15em; height: 1.15em; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; } .btn.ok { --g: var(--tick); } .btn.red { --g: var(--undo); } .btn.del::before { content: none; }
 .btn:hover:not(:disabled) { background: var(--th); } .btn.ok:hover:not(:disabled) { background: #187355; }
 .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .btn.small { font-size: 1rem; padding: .1rem .8rem; min-height: 36px; }
@@ -148,6 +150,9 @@ div.lead { position: relative; display: grid; gap: 1.1rem; width: 100%; }
 #p3 .done-view .wf-body { background: #e4eaf5; }
 .done-view aside { display: grid; gap: .8rem; align-content: start; }
 .a4 { box-shadow: 0 1px 2px rgba(16, 27, 56, .16), 0 14px 40px rgba(16, 27, 56, .16); border-radius: 2px; }
+/* ตราอนุมัติ ลายแกะชุดเดียวกับแถบบนใบ เป็นภาพประกอบของเดโม ไม่ได้อยู่บนใบ */
+.vote aside h2.ok { display: grid; justify-items: center; text-align: center; }
+.vote aside h2.ok::before { content: ''; width: 11rem; aspect-ratio: 1; margin-bottom: .6rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f8a66' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.500 4.800 4.800L19.500 7'/%3E%3C/svg%3E") center / 27% no-repeat, url(seal.svg) center / contain no-repeat; }
 #p3 .a4 h2 { font: 700 1.5em/1.4 var(--text); margin: 0 0 .35em; }
 .brief { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .brief dt { color: var(--mut); font-size: 1rem; line-height: 1.4; }
@@ -163,7 +168,7 @@ div.lead { position: relative; display: grid; gap: 1.1rem; width: 100%; }
 .checks { list-style: none; margin: 0; padding: .7rem .9rem; display: grid; gap: .3rem; background: #fff; border-radius: 8px; }
 .checks li { position: relative; padding-left: 1.7em; line-height: 1.45; }
 .checks li::before { position: absolute; left: 0; font-weight: 700; }
-.checks .pass::before { content: '✓'; color: var(--ok); }
+.checks .pass::before { content: ''; top: .2em; width: 1.1em; height: 1.1em; background: var(--ok); -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat; }
 .checks .look { color: #7a4700; } .checks .look::before { content: '!'; left: .3em; color: var(--warnc); }
 .choice { display: flex; flex-wrap: wrap; gap: .5rem; }
 .choice label { flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; padding: .2rem .6rem; border: 1px solid var(--bd); border-radius: 8px; background: #fff; cursor: pointer; font-weight: 700; text-align: center; line-height: 1.3; }
@@ -254,7 +259,7 @@ div.lead { position: relative; display: grid; gap: 1.1rem; width: 100%; }
   .thead span:is(:nth-child(3), :nth-child(5), :nth-child(6)) { text-align: right; }
   .items { gap: 0; border: 1px solid var(--bd2); border-radius: 0 0 8px 8px; }
   .item { border: 0; border-radius: 0; padding-block: .7rem; } .item + .item { border-top: 1px solid var(--bd2); }
-  #p3 .item :is(input, select) { padding-inline: .55rem; } #p3 .item select { padding-right: .2rem; }
+  #p3 .item :is(input, select) { padding-inline: .55rem; } #p3 .item select { padding-right: 1.7rem; text-overflow: ellipsis; }
   #p3 .item input.hl { padding-left: .8rem; }
   .item .name { grid-column: auto; }
   .item :is(.qty, .price) .src { justify-self: end; }
@@ -266,7 +271,7 @@ div.lead { position: relative; display: grid; gap: 1.1rem; width: 100%; }
   .sentback { display: flex; gap: 1rem; padding: .5rem 1rem; }
 
   #p3 .done-view .wf-body { grid-template: minmax(0, 1fr) / 18rem 1fr; gap: 2rem; padding: .9rem 2rem 0; overflow: hidden; align-content: stretch; }
-  .done-view aside { overflow: auto; min-height: 0; padding-bottom: 1rem; }
+  .done-view aside { overflow: auto; min-height: 0; padding-block: .4rem 1rem; }
   .desk { overflow: auto; min-height: 0; padding: 0 .4rem; }
   .desk .a4 { font-size: max(12px, 1rem); line-height: 1.36; padding: 1.1rem 2.6rem 1rem; min-height: 100%; }
   #p3 .desk .a4 h2 { padding-top: .95em; font-size: 1.4em; margin-bottom: .25em; } .desk .sign span { height: 2.7em; } .desk .sign .ink { height: 2.9em; }
@@ -281,7 +286,7 @@ div.lead { position: relative; display: grid; gap: 1.1rem; width: 100%; }
   #p3 .vote :is(textarea, aside input) { font-size: var(--sm); }
   #p3 .vote textarea { min-height: 4.2rem; padding-block: .3rem; }
   .vote .desk .a4 { padding: 1rem 1.8rem .6rem; line-height: 1.3; } .vote .desk .sign { margin-top: .1em; }
-  #p3 .vote aside :is(h2.ok, h2.no) { font-size: 2.3rem; }
+  #p3 .vote aside :is(h2.ok, h2.no) { font-size: 2.5rem; } .vote aside h2.ok::before { width: 15rem; } .vote aside:has(h2.ok) { align-content: start; gap: 1.5rem; padding-top: 1.4rem; } .vote aside:has(h2.ok) .trail { text-align: center; } .vote aside:has(h2.ok) .brief { justify-items: center; text-align: center; background: #fff; border-radius: 3px; padding: 1.2rem; box-shadow: var(--lift); }
 }
 /* ใบที่จะได้ เห็นสดข้างช่องกรอก เฉพาะจอที่กว้างพอ */
 @media screen and (min-width: 1200px) {

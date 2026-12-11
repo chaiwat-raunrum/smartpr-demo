@@ -60,7 +60,7 @@
   $('press').onclick = function () {
     var on = this.getAttribute('aria-pressed') !== 'true';
     this.setAttribute('aria-pressed', on);
-    this.textContent = on ? 'ลองใหม่' : '✓ ใช่ สร้างเลย';
+    this.textContent = on ? 'ลองใหม่' : 'ใช่ สร้างเลย';
     $('pw').textContent = on ? 'คุณกดแล้ว จึงสร้างใบให้' : 'ต้องการแบบนี้ใช่ไหม';
   };
 

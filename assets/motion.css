@@ -37,7 +37,7 @@
 
   /* 2 */
   .who td:last-child > * { position: relative; }
-  #p2.live .who .ai::after { content: 'คนทำ'; position: absolute; inset: 3px 1.2rem; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #fff; color: var(--deep); font-weight: 700; transform-origin: 50% 0; animation: flip .5s calc(.9s + var(--k) * .42s) both cubic-bezier(.5, 0, .8, .5); }
+  #p2.live .who .ai::after { content: 'คนทำ'; position: absolute; inset: 0 0 0 2.4rem; display: flex; align-items: center; padding-left: 1.6rem; background: #fff; color: var(--deep); font-weight: 700; transform-origin: 50% 0; animation: flip .5s calc(.9s + var(--k) * .42s) both cubic-bezier(.5, 0, .8, .5); }
   .who tr:nth-child(2) { --k: 0; } .who tr:nth-child(3) { --k: 1; } .who tr:nth-child(4) { --k: 2; } .who tr:nth-child(5) { --k: 3; }
   @keyframes flip { 0% { transform: perspective(40rem) rotateX(0); } 99% { opacity: 1; } 100% { transform: perspective(40rem) rotateX(-92deg); opacity: 0; } }
   /* ตัวเลขนับถอยหลังพร้อมแถวที่พลิก ตัวจริงเป็นตัวโปร่งพื้นลาย ตัวนับวาดด้วย ::after ที่รับพื้นเดียวกัน */
@@ -66,6 +66,7 @@
   .choice label { transition: background .15s, border-color .15s, color .15s; }
   .sg path, .signing path { stroke-dasharray: 1 1; }
   .fresh .signing path { animation: sign 1s .25s both cubic-bezier(.45, .1, .4, 1); }
+  .fresh > .vote aside h2.ok::before { animation: engrave 1.4s .9s both cubic-bezier(.4, 0, .2, 1); -webkit-mask: conic-gradient(#000 var(--cut), #0000 calc(var(--cut) + 20deg)); mask: conic-gradient(#000 var(--cut), #0000 calc(var(--cut) + 20deg)); }
   .fresh .vote aside :is(h2.ok, h2.no) { animation: rise .45s .55s both var(--soft); }
   .punch i { animation: scatter 1.5s calc(var(--c) * .02s) both cubic-bezier(.1, .7, .4, 1); }
   @keyframes scatter { 0% { opacity: 1; transform: none; } 45% { opacity: 1; transform: translate(var(--x), var(--y)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 14rem)); } }
