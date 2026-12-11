@@ -34,7 +34,7 @@ var Core = (function () {
       });
       return out;
     },
-    // ข้อสังเกตให้ผู้พิจารณา โปรแกรมคิดจากตัวเลขในใบ ไม่ได้ถาม AI — ok=false คือควรดูก่อนตัดสินใจ
+    // ข้อสังเกตให้ผู้ตรวจสอบและผู้อนุมัติ โปรแกรมคิดจากตัวเลขในใบ ไม่ได้ถาม AI — ok=false คือควรดูก่อนตัดสินใจ
     checks: function (r, who, dept, today) {
       var x = over(r), m = this.money, out = [], ai = r.items.filter(function (i) { return i.src.price === 'ai'; }).length, a = parts(r.need_date), b = parts(today);
       out.push(!r.budget ? { ok: false, text: 'ไม่ได้แจ้งงบ' } : x ? { ok: false, text: 'เกินงบที่แจ้ง ' + m(x) + ' บาท' } : { ok: true, text: 'ยอดรวมไม่เกินงบที่แจ้ง' });

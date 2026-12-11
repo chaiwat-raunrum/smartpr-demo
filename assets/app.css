@@ -199,7 +199,7 @@ p.lead { font-size: 1.1rem; line-height: 1.65; max-width: 34em; margin-top: 1rem
   .demo { display: none; }
   .shots { display: block; }
   .shots h1 { font-size: var(--t-h1); }
-  .shots > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; margin: 1.6rem 0 1rem; }
+  .shots > div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2rem; margin: 1.6rem 0 1rem; }
   .shots img { width: 100%; display: block; border: 1px solid var(--line); }
   .shots figcaption { font: 700 var(--t-h2)/1.8 var(--head); }
 }

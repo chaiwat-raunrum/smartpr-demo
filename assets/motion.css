@@ -48,7 +48,7 @@
 /* ---------- 5 ---------- */
 .pilot .ic { width: 2.6rem; height: 2.6rem; color: var(--blue); }
 
-/* ---------- 3 ตราประทับผลพิจารณา ใช้ทั้งบนจอและใบที่พิมพ์ ---------- */
+/* ---------- 3 ตราประทับผลตรวจสอบและอนุมัติ ใช้ทั้งบนจอและใบที่พิมพ์ ---------- */
 .sign .res { display: inline-block; margin: .35em 0 .25em; padding: 0 .7em; border: 2px solid; outline: 1px solid; outline-offset: 2px; border-radius: 5px; color: #14704f; rotate: -5deg; line-height: 1.6; }
 .sign .res.no { color: #b3261e; }
 

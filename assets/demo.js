@@ -1,4 +1,4 @@
-// เดโม 4 ขั้น — ทุกข้อความจากผู้ใช้หรือ AI ใส่ผ่าน textContent/value เท่านั้น
+// เดโม 5 ขั้น — ทุกข้อความจากผู้ใช้หรือ AI ใส่ผ่าน textContent/value เท่านั้น
 (function () {
   var TYPES = { asset: 'ซื้อทรัพย์สิน', material: 'ซื้อวัสดุ', hire: 'จ้าง', repair: 'จ้างซ่อม', rent: 'เช่า', expense: 'ค่าใช้จ่าย' };
   var SRC = { user: 'จากคุณ', file: 'จากไฟล์', ai: 'AI เสนอ' };
@@ -237,7 +237,7 @@
   }
 
   function table() {
-    S.votes = []; // แก้ใบแล้วต้องพิจารณาใหม่ทั้งหมด
+    S.votes = []; // แก้ใบแล้วต้องตรวจสอบและอนุมัติใหม่ทั้งหมด
     var r = S.result, badBudget = false, totalEl = h('b'), budget, by = h('span', { class: 'overby', role: 'status' }), near = h('span', { class: 'be overnote' }), warn = h('p', { class: 'warn', role: 'status' }), miss = h('p', { class: 'miss' }), list = h('div', { class: 'items' });
     var go = btn('ใช่ สร้างเลย', 'btn ok', function () { Core.over(r) ? askOver() : paper(); }), add = btn('เพิ่มรายการ', 'btn blue small', function () {
       r.items.push({ type: '', name: '', detail: '', qty: null, unit: '', price: null, src: { name: 'user', detail: 'user', qty: 'user', unit: 'user', price: 'user' } });
@@ -350,20 +350,20 @@
     var r = S.result, est = r.items.filter(function (i) { return i.src.price === 'ai'; }).length;
     paint(2, scr('done-view', [h('aside', {}, h('h2', {}, 'ได้ใบขอซื้อขอจ้างแล้ว'), h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(r.items)) + ' บาท'), Core.over(r) > 0 && fact('เกินงบที่แจ้ง', Core.money(Core.over(r)) + ' บาท'), fact('รายการ', r.items.length + ' รายการ'), r.need_date && fact('ต้องใช้ภายใน', Core.thaiDate(r.need_date)), fact('ราคาที่ AI เสนอและยังไม่มีคนแก้', est ? est + ' รายการ' : 'ไม่มี')), h('p', { class: 'note' }, 'ไม่มีการบันทึกข้อมูลไว้ที่เซิร์ฟเวอร์ ปิดหน้านี้แล้วข้อมูลจะหายไป')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
-      [btn('กลับไปแก้', 'btn amber', table), btn('พิมพ์หรือบันทึก PDF', 'btn blue', print), btn('ส่งพิจารณา', 'btn ok', consider)]));
+      [btn('กลับไปแก้', 'btn amber', table), btn('พิมพ์หรือบันทึก PDF', 'btn blue', print), btn('ส่งตรวจสอบ', 'btn ok', consider)]));
     countUp(stage.querySelector('.brief dd'), Core.total(r.items));
   }
 
-  /* ---------- ขั้น 4 พิจารณา ---------- */
+  /* ---------- ขั้น 4 ตรวจสอบ และขั้น 5 อนุมัติ ---------- */
   // เดินตามช่องลงนามในใบ: ผู้ตรวจสอบ แล้วผู้อนุมัติ · เดโมไม่มีล็อกอิน ผู้ใช้สวมบทเองทั้งสองคน
   var ROLES = [
-    { role: 'ผู้ตรวจสอบ', acts: [['ok', 'เห็นควรอนุมัติ'], ['back', 'ส่งกลับแก้ไข']] },
-    { role: 'ผู้อนุมัติ', acts: [['ok', 'อนุมัติ'], ['back', 'ส่งกลับแก้ไข'], ['no', 'ไม่อนุมัติ']] }
+    { role: 'ผู้ตรวจสอบ', now: 'กำลังตรวจสอบ', result: 'ผลตรวจสอบ', acts: [['ok', 'เห็นควรอนุมัติ'], ['back', 'ส่งกลับแก้ไข']] },
+    { role: 'ผู้อนุมัติ', now: 'รออนุมัติ', result: 'ผลอนุมัติ', acts: [['ok', 'อนุมัติ'], ['back', 'ส่งกลับแก้ไข'], ['no', 'ไม่อนุมัติ']] }
   ];
   function trail() {
     return h('ol', { class: 'trail' }, ROLES.map(function (x, i) {
       var v = S.votes[i];
-      return h('li', { class: v ? v.act : i === S.votes.length ? 'now' : '' }, h('b', {}, x.role), h('span', {}, v ? v.label + (v.name ? ' โดย ' + v.name : '') : i === S.votes.length ? 'กำลังพิจารณา' : 'รอ'));
+      return h('li', { class: v ? v.act : i === S.votes.length ? 'now' : '' }, h('b', {}, x.role), h('span', {}, v ? v.label + (v.name ? ' โดย ' + v.name : '') : i === S.votes.length ? x.now : 'รอ'));
     }));
   }
   function consider() {
@@ -375,28 +375,29 @@
     function save(e) {
       e.preventDefault();
       var n = radios.findIndex(function (r) { return r.checked; }), act = n < 0 ? '' : at.acts[n][0], text = note.value.trim();
-      if (!act) { err.textContent = 'เลือกผลพิจารณาก่อน'; radios[0].focus(); return; }
+      if (!act) { err.textContent = 'เลือก' + at.result + 'ก่อน'; radios[0].focus(); return; }
       if (act !== 'ok' && !text) { err.textContent = 'บอกเหตุผลด้วย ผู้ขอจะได้รู้ว่าต้องทำอะไรต่อ'; note.focus(); return; }
       if (act === 'back') { S.back = { role: at.role, note: text }; return table(); }
       S.votes.push({ role: at.role, act: act, label: at.acts[n][1], note: text, name: name.value.trim(), date: Core.today() });
       consider();
     }
-    paint(3, scr('done-view vote', [h('aside', {}, trail(),
-      h('h2', { tabIndex: -1 }, 'พิจารณาในฐานะ' + at.role),
+    paint(3 + S.votes.length, scr('done-view vote', [h('aside', {}, trail(),
+      h('h2', { tabIndex: -1 }, 'คุณกำลังเป็น' + at.role),
       h('ul', { class: 'checks', 'aria-label': 'ข้อสังเกตที่โปรแกรมตรวจจากใบ' }, Core.checks(S.result, S.requester, S.dept, Core.today()).map(function (c) { return h('li', { class: c.ok ? 'pass' : 'look' }, h('span', { class: 'sr' }, c.ok ? 'ผ่าน ' : 'ควรดู '), c.text); })),
-      h('div', { class: 'choice', role: 'radiogroup', 'aria-label': 'ผลพิจารณา' }, at.acts.map(function (a, i) { return [radios[i], h('label', { htmlFor: 'act-' + a[0], class: a[0] }, a[1])]; })), err,
+      h('div', { class: 'choice', role: 'radiogroup', 'aria-label': at.result }, at.acts.map(function (a, i) { return [radios[i], h('label', { htmlFor: 'act-' + a[0], class: a[0] }, a[1])]; })), err,
       h('label', { class: 'fld' }, h('span', {}, 'ความเห็น'), note),
       h('label', { class: 'fld' }, h('span', {}, 'ชื่อ (ไม่บังคับ)'), name)),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
-      [S.votes.length ? null : btn('กลับไปดูใบ', 'btn amber', paper), h('button', { type: 'submit', class: 'btn ok' }, 'บันทึกผลพิจารณา')], { on: { submit: save } }), 'aside h2');
+      [S.votes.length ? null : btn('กลับไปดูใบ', 'btn amber', paper), h('button', { type: 'submit', class: 'btn ok' }, 'บันทึก' + at.result)], { on: { submit: save } }), 'aside h2');
   }
   function verdict() {
     var no = S.votes[S.votes.length - 1].act === 'no';
-    paint(3, scr('done-view vote', [h('aside', {}, h('h2', { tabIndex: -1, class: no ? 'no' : 'ok' }, no ? 'ไม่อนุมัติ' : 'อนุมัติแล้ว'), trail(),
+    paint(4, scr('done-view vote', [h('aside', {}, h('h2', { tabIndex: -1, class: no ? 'no' : 'ok' }, no ? 'ไม่อนุมัติ' : 'อนุมัติแล้ว'), trail(),
       h('dl', { class: 'brief' }, fact('ยอดรวม', Core.money(Core.total(S.result.items)) + ' บาท')),
-      h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้พิจารณาเอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
+      h('p', { class: 'note' }, 'เดโมนี้ให้คุณลองเป็นผู้ตรวจสอบและผู้อนุมัติเอง ยังไม่ยืนยันตัวตน และยังไม่ส่งเข้าระบบจัดซื้อจริง')),
       h('div', { class: 'desk', tabIndex: 0, 'aria-label': 'ใบขอซื้อขอจ้าง' }, sheet())],
       [btn('พิมพ์หรือบันทึก PDF', 'btn ok', print)]), 'aside h2');
+    if (!no) { steps[4].className = 'done'; steps[4].removeAttribute('aria-current'); }
     var desk = stage.querySelector('.desk');
     desk.scrollTop = desk.scrollHeight; // ให้เห็นผลในช่องลงนามทันที
     var last = stage.querySelector('.sign > :last-child .res');
