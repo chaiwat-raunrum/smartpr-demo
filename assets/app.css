@@ -10,7 +10,7 @@
 html { font-size: 14px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--ink); font: 1.07rem/1.6 var(--text); }
 h1, h2, p, ol, dl, dd, figure { margin: 0; padding: 0; }
-ol { list-style: none; }
+ol, #team ul { list-style: none; }
 i { font-style: normal; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -41,7 +41,9 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 /* ---------- 1 ประโยคเดียว กลายเป็นใบ ---------- */
 .cta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.6rem; padding: 0 1.7rem; border-radius: 99px; background: #fff; color: var(--deep); font: 700 1.1rem/1 var(--text); text-decoration: none; }
 .cta:hover { background: #dfe8ff; }
-#team { margin-top: 1.4rem; color: #dbe5ff; }
+#team { margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid #ffffff3d; color: #dbe5ff; }
+#team b { display: block; color: #fff; } #team ul { display: grid; gap: .7rem 1.6rem; margin: .7rem 0 0; padding: 0; color: #fff; }
+#team small { display: block; color: var(--sky); font-size: .95rem; }
 .s1-r { margin-top: 2.4rem; }
 .saybar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .8rem .7rem 1.2rem; background: #fff; color: var(--ink); text-decoration: none; border-radius: 14px; box-shadow: 0 1.2rem 3rem rgba(3, 10, 36, .45); }
 .saybar .line { font-size: 1.1rem; line-height: 1.6; }
@@ -111,9 +113,9 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 .pilot dd { font-weight: 700; line-height: 1.45; }
 .ic { width: 1.6em; height: 1.6em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pilot .ic { width: 2.2rem; height: 2.2rem; color: var(--blue); }
-.tryit { margin-top: 1rem; display: flex; gap: 1.2rem; align-items: center; }
-.tryit img { width: 7rem; }
-.tryit a { color: var(--blue); overflow-wrap: anywhere; }
+ol.made { display: grid; gap: 1rem; } ol.made li { color: var(--dim); } ol.made b { display: block; color: var(--ink); }
+.tryit { justify-self: start; text-align: center; color: var(--blue); font-weight: 700; }
+.tryit img { display: block; width: 8rem; image-rendering: pixelated; }
 
 /* ---------- ใบ A4 ---------- */
 .a4 { background: url(band.svg) 50% 0 / auto .9em no-repeat, #fff; background-origin: content-box; color: #000; font: 1rem/1.5 var(--text); padding: 1.4rem; overflow-x: auto; }
@@ -247,11 +249,14 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
   .path .now::before { background: #fff; }
   .path .now::after { background: #fff; box-shadow: 0 0 0 .5rem #ffffff2e; }
   .path h2 { margin: .3rem 0 .4rem; } .path i { font-size: var(--t-small); } .path p { font-size: var(--t-body); text-wrap: balance; }
-  .pilot { grid-template-columns: 25rem 1fr; gap: 4rem; padding: 4.6rem 3.4rem 2.6rem; margin: 0; align-items: center; background-position: 50% 1.7rem; background-size: auto 1.1rem; box-shadow: 0 -1rem 5rem rgba(3, 10, 36, .4); }
+  .pilot { grid-template-columns: 22rem 1fr 9rem; gap: 1.4rem 3rem; padding: 3.9rem 3.4rem 2rem; margin: 0; align-items: center; background-position: 50% 1.7rem; background-size: auto 1.1rem; box-shadow: 0 -1rem 5rem rgba(3, 10, 36, .4); }
   .pilot dl { grid-template-columns: repeat(3, 1fr); gap: 2.4rem; }
   .pilot .ic { margin-bottom: .5rem; }
   .pilot dt { font-size: var(--t-small); } .pilot dd { font-size: var(--t-lead); text-wrap: balance; }
-  div#try { font-size: var(--t-body); }
+  .pilot .made { align-self: stretch; border-top: 1px solid var(--line); padding-top: 1.4rem; } h2.made { margin-right: -3rem; }
+  ol.made { grid-template-columns: repeat(3, 1fr); gap: 2.4rem; font-size: var(--t-small); } ol.made b { font-size: var(--t-lead); }
+  .tryit { grid-area: 1 / 3 / 3 / 4; justify-self: end; font-size: var(--t-small); } .tryit img { width: 9rem; margin-bottom: .4rem; }
+  #team { font-size: var(--t-small); margin-top: 2.4rem; max-width: 30rem; } #team ul { grid-template-columns: repeat(2, auto); justify-content: start; font-size: var(--t-body); gap: .8rem 2.2rem; } #team small { font-size: var(--t-small); }
 }
 /* ---------- พิมพ์ ---------- */
 @page { size: 1920px 1080px; margin: 0; }

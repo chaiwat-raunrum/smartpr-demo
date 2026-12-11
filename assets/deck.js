@@ -64,17 +64,17 @@
     $('pw').textContent = on ? 'คุณกดแล้ว จึงสร้างใบให้' : 'ต้องการแบบนี้ใช่ไหม';
   };
 
-  var people = TEAM.members.filter(Boolean);
-  if (TEAM.name || people.length) {
-    var b = document.createElement('b'), p = document.createElement('p');
-    b.textContent = TEAM.name ? 'ทีม ' + TEAM.name : '';
-    p.textContent = people.join('  ');
-    $('team').append(b, p);
-    $('team').hidden = false;
-  }
+  if (TEAM.name) { $('tname').textContent = 'ทีม ' + TEAM.name; $('tname').hidden = false; }
+  TEAM.members.forEach(function (m) {
+    if (!m[0]) return;
+    var li = document.createElement('li'), small = document.createElement('small');
+    small.textContent = m[1];
+    li.append(m[0], small);
+    $('tlist').append(li);
+  });
   if (/^https?:\/\//.test(TEAM.url)) {
-    $('link').href = TEAM.url;
-    $('link').textContent = TEAM.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    $('try').href = TEAM.url;
+    $('try').title = TEAM.url;
     if (TEAM.qr) { $('qr').src = TEAM.qr; $('qr').hidden = false; }
     $('try').hidden = false;
   }
