@@ -36,8 +36,7 @@
   .s1-r:has(.k1:hover) .k1, .s1-r:has(.k2:hover) .k2, .s1-r:has(.k3:hover) .k3, .s1-r:has(.k4:hover) .k4, .s1-r:has(.k5:hover) .k5 { background: #ffe1c2; box-shadow: 0 0 0 .25rem #ffe1c2; }
 
   /* 2 */
-  .who td:last-child > * { position: relative; }
-  #p2.live .who .ai::after { content: 'คนทำ'; position: absolute; inset: 0 0 0 2.4rem; display: flex; align-items: center; padding-left: 1.6rem; background: #fff; color: var(--deep); font-weight: 700; transform-origin: 50% 0; animation: flip .5s calc(.9s + var(--k) * .42s) both cubic-bezier(.5, 0, .8, .5); }
+  #p2.live .who .ai span::after { content: 'คนทำ'; position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: center; padding-left: 1.6rem; background: #fff; color: var(--deep); font-weight: 700; transform-origin: 50% 0; animation: flip .5s calc(.9s + var(--k) * .42s) both cubic-bezier(.5, 0, .8, .5); }
   .who tr:nth-child(2) { --k: 0; } .who tr:nth-child(3) { --k: 1; } .who tr:nth-child(4) { --k: 2; } .who tr:nth-child(5) { --k: 3; }
   @keyframes flip { 0% { transform: perspective(40rem) rotateX(0); } 99% { opacity: 1; } 100% { transform: perspective(40rem) rotateX(-92deg); opacity: 0; } }
   /* ตัวเลขนับถอยหลังพร้อมแถวที่พลิก ตัวจริงเป็นตัวโปร่งพื้นลาย ตัวนับวาดด้วย ::after ที่รับพื้นเดียวกัน */
