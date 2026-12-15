@@ -6,7 +6,7 @@ var TEAM = {
     ['กิตติยาพร เมืองศรี (โฟล์ค)', 'Project Coordinator'],
     ['ชัยวัฒน์ รื่นรัมย์ (บาส)', 'Programmer'],
     ['ธนชัย มูลสุวรรณ์ (แทน)', 'Programmer'],
-    ['', '']
+    ['วรวุธ เหลืองปฐมชัย (เอฟ)', 'Implement Leader']
   ],
   url: 'https://chaiwat-raunrum.github.io/smartpr-demo/', // ลิงก์เดโม ถ้าเปลี่ยนต้องทำ QR ใหม่: swift tools/make_qr.swift
   qr: 'assets/qr.png'                // ไฟล์ภาพ QR ของลิงก์
