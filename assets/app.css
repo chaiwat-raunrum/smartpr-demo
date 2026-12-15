@@ -48,8 +48,6 @@ p.lead { font-size: 1.1rem; line-height: 1.7; max-width: 32em; margin-top: 1rem;
 .slide:not(#p1) > .corp { display: none; }
 
 /* ---------- 1 ประโยคเดียว กลายเป็นใบ ---------- */
-.cta { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.6rem; padding: 0 1.7rem; border-radius: 99px; background: var(--go); color: var(--ink); font: 700 1.1rem/1 var(--text); text-decoration: none; }
-.cta:hover { background: #ffa04a; }
 #team { margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid #ffffff3d; color: #f6e9de; }
 #team b { display: block; color: #fff; } #team ul { display: grid; gap: .7rem 1.6rem; margin: .7rem 0 0; padding: 0; color: #fff; }
 #team small { display: block; color: var(--sky); font-size: .95rem; }
@@ -206,7 +204,6 @@ ol.made { display: grid; gap: 1rem; } ol.made li { color: var(--dim); } ol.made 
   .brand { font-size: var(--t-h2); margin: 0; }
   .slide .s1-l h1 { font-size: var(--t-hero); line-height: 1.34; white-space: nowrap; }
   .s1-l p.lead { margin-top: 1.3rem; max-width: 30rem; }
-  .cta { font-size: var(--t-lead); min-height: max(40px, 3.4rem); padding: 0 2.2rem; margin-top: 1.9rem; }
   .s1-r { align-self: center; margin: 4rem 0 0; }
   .saybar { margin-left: -4.5rem; margin-right: 3rem; padding: .85rem .9rem .85rem 1.8rem; border-radius: 1.1rem; }
   .saybar .line { font-size: max(14px, 1.42rem); white-space: nowrap; } .saybar .go { font-size: var(--t-body); padding: .6rem 1.4rem; border-radius: .7rem; }
@@ -273,7 +270,7 @@ ol.made { display: grid; gap: 1rem; } ol.made li { color: var(--dim); } ol.made 
 /* หน้าต่างเล็ก: ขนาดอักษรขั้นต่ำทำให้หน้า 1 สูงเกินจอ ย่อเฉพาะช่องซ้ายให้เห็นชื่อครบ 5 คน */
 @media screen and (min-width: 900px) and (max-width: 1199px), screen and (min-width: 900px) and (max-height: 660px) {
   .s1-l { padding: 2.6rem 0 1.4rem; } .s1-m { padding-block: .4rem; }
-  #p1 p.lead { font-size: max(12px, 1.2rem); line-height: 1.6; margin-top: .6rem; } .cta { margin-top: 1rem; min-height: 34px; }
+  #p1 p.lead { font-size: max(12px, 1.2rem); line-height: 1.6; margin-top: .6rem; }
   #team, #team small { font-size: max(10.5px, .92rem); } #team { padding-top: .7rem; line-height: 1.45; } #team ul { font-size: max(11.5px, 1.05rem); gap: .35rem 1.6rem; margin-top: .4rem; white-space: nowrap; }
 }
 /* ---------- พิมพ์ ---------- */

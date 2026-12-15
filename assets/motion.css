@@ -6,8 +6,8 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
   :root { --soft: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.5, .5, 1); }
-  .cta, .btn, .fakebtn, .calc button { transition: translate .12s, background .15s; }
-  :is(.cta, .btn, .fakebtn, .calc button):active:not(:disabled) { translate: 0 1px; }
+  .btn, .fakebtn, .calc button { transition: translate .12s, background .15s; }
+  :is(.btn, .fakebtn, .calc button):active:not(:disabled) { translate: 0 1px; }
   #ink { transition: left .45s var(--soft), width .45s var(--soft); }
   .pager { transition: background .4s, color .4s; }
 
