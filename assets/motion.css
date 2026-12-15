@@ -33,7 +33,7 @@
 
   /* 1 ชี้คำไหน ช่องของคำนั้นสว่าง และกลับกัน */
   .saybar b, .paper .v { transition: background .2s, box-shadow .2s; }
-  .s1-r:has(.k1:hover) .k1, .s1-r:has(.k2:hover) .k2, .s1-r:has(.k3:hover) .k3, .s1-r:has(.k4:hover) .k4, .s1-r:has(.k5:hover) .k5 { background: #d7e3ff; box-shadow: 0 0 0 .25rem #d7e3ff; }
+  .s1-r:has(.k1:hover) .k1, .s1-r:has(.k2:hover) .k2, .s1-r:has(.k3:hover) .k3, .s1-r:has(.k4:hover) .k4, .s1-r:has(.k5:hover) .k5 { background: #ffe1c2; box-shadow: 0 0 0 .25rem #ffe1c2; }
 
   /* 2 */
   .who td:last-child > * { position: relative; }
@@ -47,9 +47,9 @@
 
   /* 4 */
   #p4.live .flow li:last-child::before { animation: arrive 4s 1s 3; }
-  #p4.live .flow li:first-child::after { content: ''; position: absolute; z-index: 2; left: calc(50% - .5rem); top: .1rem; width: 1rem; height: 1.35rem; border-radius: 2px; background: linear-gradient(var(--blue) 0 0) 50% .4rem / 60% 1.5px no-repeat, linear-gradient(var(--blue) 0 0) 50% .7rem / 60% 1.5px no-repeat, #fff; box-shadow: 0 2px 8px rgba(16, 27, 56, .35); animation: travel 4s 1s 3 var(--soft) both; }
+  #p4.live .flow li:first-child::after { content: ''; position: absolute; z-index: 2; left: calc(50% - .5rem); top: .1rem; width: 1rem; height: 1.35rem; border-radius: 2px; background: linear-gradient(var(--blue) 0 0) 50% .4rem / 60% 1.5px no-repeat, linear-gradient(var(--blue) 0 0) 50% .7rem / 60% 1.5px no-repeat, #fff; box-shadow: 0 2px 8px rgba(45, 25, 10, .35); animation: travel 4s 1s 3 var(--soft) both; }
   @keyframes travel { 0% { left: calc(50% - .5rem); opacity: 0; } 8% { opacity: 1; } 35%, 48% { left: calc(150% - .5rem); } 78% { left: calc(250% - .5rem); opacity: 1; } 88%, 100% { left: calc(250% - .5rem); opacity: 0; } }
-  @keyframes arrive { 0%, 70% { box-shadow: 0 0 0 0 rgba(42, 98, 221, .45); } 95%, 100% { box-shadow: 0 0 0 1rem rgba(42, 98, 221, 0); } }
+  @keyframes arrive { 0%, 70% { box-shadow: 0 0 0 0 rgba(240, 122, 16, .45); } 95%, 100% { box-shadow: 0 0 0 1rem rgba(240, 122, 16, 0); } }
   .press:has([aria-pressed=true]) #pw { animation: pop .35s both var(--spring); }
 
   /* 3 เดโม */
